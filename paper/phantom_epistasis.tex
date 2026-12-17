@@ -1,0 +1,850 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,microtype,needspace}
+\usepackage[noadjust]{cite}
+\usepackage[margin=0.87in]{geometry}
+\raggedbottom
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.55}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Five Equations Unmask Phantom Gene Interactions Without DNA Sequencing},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newenvironment{customthm}[2][]{%
+  \renewcommand{\thetheorem}{#2}%
+  \renewcommand{\theHtheorem}{#2}%
+  \if\relax\detokenize{#1}\relax
+    \begin{theorem}%
+  \else
+    \begin{theorem}[#1]%
+  \fi
+}{\end{theorem}}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Ladd}{\mathcal{L}_{\mathrm{add}}}
+\newcommand{\Kquad}{\mathcal{K}_{\mathrm{quad}}}
+\newcommand{\Aadd}{\mathcal{A}_{\mathrm{add}}}
+\newcommand{\Hset}{\mathcal{H}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\bq}{\mathbf{q}}
+\newcommand{\bn}{\mathbf{n}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bP}{\mathbf{P}}
+\newcommand{\bU}{\mathbf{U}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
+\newcommand{\bDelta}{\boldsymbol{\Delta}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\dVar}{\Delta\mathrm{Var}_\theta}
+\newcommand{\dVarhat}{\Delta\widehat{\mathrm{Var}}_\theta}
+\newcommand{\Tquad}{T_{\mathrm{quad}}}
+\newcommand{\IAA}{I_{AA}}
+\newcommand{\dph}{d_{\mathrm{phase}}}
+\newcommand{\FIS}{F_{\mathrm{IS}}}
+\newcommand{\FST}{F_{\mathrm{ST}}}
+\newcommand{\MAF}{\mathrm{MAF}}
+\newcommand{\EM}{\mathrm{EM}}
+
+\title[Five Equations Unmask Phantom Gene Interactions]{Five Equations Unmask Phantom Gene Interactions Without DNA Sequencing}
+\author{Dave Goel}
+\subjclass[2020]{Primary 92D10, 62P10; Secondary 15B48, 62F05}
+\keywords{phantom epistasis, linkage disequilibrium, diploid genotypes, Schoenberg--Gram cone, Pitman efficiency, multi-ancestry genetics}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Pairwise SNP scans often report gene--gene interactions (epistasis) that are really produced by an untagged causal variant in linkage disequilibrium with the two tested markers. Such phantom epistasis has so far been diagnosed with sequencing, imputation or phasing. We determine exactly what the nine unphased two-locus genotype classes prove on their own. Under two-locus Hardy--Weinberg equilibrium, every chromosome-local model built from untagged additive variants, and every purely cis-haplotype model, gives genotype means in one four-dimensional subspace cut out by five parameter-free linear equations, and every point of this subspace comes from a single untagged variant. True additive-by-additive epistasis violates these equations exactly when the two markers are in linkage disequilibrium. At linkage equilibrium it is invisible to genotype means, but a double-heterozygote variance contrast, which cancels all unknown haplotype-specific variances, still separates the two models, and its signal is largest exactly there. Untagged dominance of one sign stays inside a cone given by a $3\times 3$ positive semidefinite Gram condition, which still separates true epistasis whenever the markers are in linkage disequilibrium. With mixed signs, three untagged variants already match true epistasis in genotype means, phased means and the variance contrast, and four match it exactly. Robustness to dominance has a sharp price: the largest Pitman non-centrality drops from $1/4$ to $1/64$, a $16$-fold penalty. Simulations of $547{,}305$ cohorts confirm calibration and the predicted power curves. In $1000$ Genomes chromosome~22, $54.8\%$--$72.2\%$ of short-range marker pairs that are nearly mean-blind in one ancestry show substantial linkage disequilibrium in another ancestry. In Geuvadis Europeans ($86{,}964$ cis pairs) and $1{,}814$ outbred mice, no naive cis-epistasis hit reaches the dominance-robust statistic value $4$, and the cone test avoids a false signal caused by a common deletion at \emph{APOBEC3A}/\emph{APOBEC3B}. The main mathematical results are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The main finite-model results of Theorems 1--4 and 6 and the normalized bounds, supremum, and limiting maximizers up to allele relabeling in Theorem 5B are proved in Lean 4 from Lean's three standard axioms alone. The statements were checked with lake comparator using nanoda 0.4.32. Theorem 5A, the statistical asymptotics in Theorem 5B and the empirical findings are outside the formalization. Lean source: \url{https://github.com/david44hello/paper_phantom-epistasis/tree/v1/lean}}
+
+\section{Introduction}\label{sec:intro}
+
+In association and eQTL studies, pairwise SNP tests often report cis-epistasis hits that disappear when sequencing data become available. Blood~\cite{Hemani2021} and lymphoblastoid cell line (LCL)~\cite{Brown2014} scans originally reported replicated cis-eQTL interactions, yet conditioning on one untagged additive variant removed $12/12$ replicated blood pairs~\cite{Wood2014} and $74/131$ ($56.5\%$) LCL pairs~\cite{Brown2014}. Accounting for tagging, structural variants, and sequencing confounders removed up to $100\%$ of $90$ replicated LCL pairs~\cite{Fish2016}, and the 2014 blood report was retracted in August 2021 alongside a companion reanalysis~\cite{Hemani2021}. Biobank variance decompositions estimate small non-additive SNP variance relative to additive variance~\cite{Hivert2021}, and the pairs that survive tend to sit in complex LD blocks such as the MHC~\cite{Chatelain2021} or specific cis-by-trans plasma-proteome networks~\cite{LiLiu2026}.
+
+This \emph{phantom epistasis} phenomenon has been examined from two angles. Variance-component models (Cockerham contrasts~\cite{Cockerham1954,KaoZeng2002}, the G2A model under LD~\cite{Zeng2005,WangZeng2006}, NOIA~\cite{AlvarezCastro2007,AlvarezCastro2019}, and orthogonal genomic relationship matrices~\cite{Vitezica2013,Vitezica2017,MakiTanila2014}) describe how LD mixes additive, dominance, and epistatic variance. Haplotype models~\cite{Weir1996,Cordell2002,Cordell2009,Schaid2002} track coupling and repulsion diplotypes inside unphased double heterozygotes. Extending haploid third-order LD analyses~\cite{Zan2018}, de~los~Campos, Sorensen, and Toro~\cite{delosCampos2019} used three-locus OLS normal equations to show that imperfect LD with one untagged additive QTL yields a nonzero interaction slope $\beta_{12}$ (see~\cite{Schrauf2020}). Ignatieva and Ferreira~\cite{Ignatieva2026} carried this projection onto ancestral recombination graphs (\texttt{Spectre}), reproducing published cis-epistasis hits from untagged clade mutations. Related papers study vQTL mapping~\cite{Pare2010,Brown2014,Wang2019}, population versus family confounding~\cite{VellerCoop2024}, and cis-versus-trans diplotypes~\cite{Haig2011,Hoehe2014,JohriCharlesworth2025,Wei2014}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1_before_after.pdf}
+\caption{Pairwise interaction scans and unphased nine-genotype invariants. \textbf{(a)}~Naive $I_{AA}$ scans confound untagged additive and dominant alleles~\cite{delosCampos2019,Fish2016,Wood2014}, so analysts condition on sequencing or genealogies~\cite{Ignatieva2026,Wood2014}; dropping cis-LD pairs ($r^2 > 0.1$) moves tests into the $D = 0$ blind spot. \textbf{(b)}~Five linear invariants, a $\theta$-corner variance contrast, and a $3\times 3$ Schoenberg--Gram cone handle additive, single-locus or same-sign dominant, linkage-equilibrium, inbred, and multi-ancestry regimes from unphased genotypes alone, with mixed-sign limits at $K = 2, 3, 4$.}
+\label{fig:before_after}
+\end{figure}
+
+Here we determine what unphased diploid data prove on their own, without sequencing, imputation, or phasing. Observing only the nine genotype counts and phenotype distributions across $(G_1, G_2) \in \{0, 1, 2\}^2$, we derive the exact linear equations and convex cones separating untagged additive (and single-locus or same-sign dominant) models from true diploid epistasis, together with sharp impossibility limits when dominance signs vary freely.
+
+Figure~\ref{fig:before_after} and Table~\ref{tab:overview} collect our six main results (Theorems~\ref{thm:subspace}--\ref{thm:multianc}) and empirical audits:
+\begin{enumerate}
+\item \textbf{Four-dimensional phantom subspace (Theorem~\ref{thm:subspace}).} At two-locus Hardy--Weinberg equilibrium (HWE) with chromosome-local untagged alleles, arbitrary multi-locus untagged additive models ($K \ge 1$) and cis-only models fill a $4$-dimensional subspace $\Ladd(\theta) \subset \R^9$. Five zero-parameter equations $W_1 = W_2 = W_3 = W_4 = W_5(\theta) = 0$ define this subspace, and every point in it is realized by a single binary untagged variant ($K = 1$).
+\item \textbf{Linkage-equilibrium blindness, inbreeding invariance, and Wahlund bounds (Theorems~\ref{thm:decomp}--\ref{thm:inbreeding}).} Pure diploid $G_1 G_2$ epistasis gives $W_5(\theta) = \beta_{AA}(1 - 2\theta) = -\beta_{AA} D / (p_{00} p_{11} + p_{01} p_{10})$. It is mean-blind at $D = 0$, whereas cis-LD strengthens separation from additive phantoms. Both $\bW(\theta) = \mathbf{0}$ and the population HWE-EM fixed point $\bp$ remain invariant under homogeneous Wright inbreeding $F$. Subpopulation differences in two-locus LD induce Wahlund bias bounded by haplotype differentiation even when marker-level $\FST = 0$.
+\item \textbf{Mean--variance complementarity and switch-error attenuation (Theorem~\ref{thm:variance}).} Under diplotype-exogenous homoscedastic noise, the corner variance contrast $\dVar(1, 1)$ cancels all four unknown haplotype-specific genetic variances and equals $\theta(1 - \theta)\IAA^2 / 4$ (versus $0$ for diploid epistasis). Because $(1 - 2\theta)^2 + 4\theta(1 - \theta) \equiv 1$, this variance channel peaks at $D = 0$. Bayes' rule also shows that statistical phasing switch errors attenuate phased contrasts by $\theta(1 - \theta)(1 - 2 p_{\mathrm{sw}})/[\theta'(1 - \theta')] \le 1 - 2 p_{\mathrm{sw}}$, whereas unphased invariants never touch phase labels.
+\item \textbf{Schoenberg--Gram dominance cone and mixed-sign frontiers (Theorem~\ref{thm:cone}).} Single-locus and same-sign untagged dominance map $(W_1, \dots, W_4, 2 W_5(\theta))$ onto the squared edges and $\theta$-weighted diagonals of a quadrilateral in $\R^K$, characterized for $\bW$ by a $3 \times 3$ Schoenberg--Gram cone $\Kquad(\theta)$ that separates $G_1 G_2$ whenever $D \neq 0$. Unrestricted mixed-sign dominance hits sharp frontiers: a $K = 2$ mean-blind rhombus broken by $\dph$ and $\dVar$, a $K = 3$ construction matching all nine means, phased means ($\dph = 0$), and corner-matched variances ($\dVar = 0$) of $-G_1 G_2$, and a $K = 4$ pointwise diplotype identity matching $G_1 G_2$ across all distributions.
+\item \textbf{Delta-method inference, global $1/64$ supremum, and $16\times$ Pitman penalty (Theorems~\ref{thm:delta}--\ref{thm:pitman}).} Unphased $\hat{W}_5(\hat{\theta}_{\EM})$ has an orthogonal variance decomposition. Its Pitman non-centrality collapses to $S_{W_5}(\bp) = 4 D^2 / [(p_{00} + p_{11})^2 + (p_{01} + p_{10})^2] \le 1/4$. Dominance-immune $S_{\mathrm{quad}}(\bp)$ obeys $S_{\mathrm{quad}}(\bp) \le \frac{1}{64}(|1 - 2\theta|/\max(\theta, 1 - \theta))^2 \le 1/64$, approached continuously from the interior at the point $\bp^* = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4}, 0)$ of the three-haplotype minor-allele repulsion face ($\MAF = 1/4$, $r^{2*} = 1/9$, $|D'| = 1$, a $16\times$ penalty) and peaking at $r^{2*} \approx 0.132126$ along the equal-MAF four-haplotype slice.
+\item \textbf{Multi-ancestry rescue and empirical audits (Theorem~\ref{thm:multianc} and Sections~\ref{sec:sim}--\ref{sec:mice}).} Cross-ancestry LD diversity rescues $54.8\%$--$72.2\%$ of short-range single-ancestry blind pairs in $1000$ Genomes chr22. All-$22$-autosome Geuvadis EUR ($N = 358$, $86{,}964$ pairs) and Valdar HS mouse ($N = 1{,}814$, $19$ traits, $4{,}710$ independent pairs) scans yield no naive cis-epistasis hit at $\Tquad \ge 4.0$. Leak-free split-half CV, phased X-rays, WGS conditioning, and an \emph{APOBEC3A}/\emph{APOBEC3B} $30.88\text{ kb}$ germline deletion confirm the theory and show how cone projection avoids a dropout false alarm.
+\end{enumerate}
+
+\begin{table}[!tbp]
+\centering
+\caption{Summary of prior phantom-epistasis methodology and the unphased geometric theory proved here.}
+\label{tab:overview}
+{\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} @{}}
+\toprule
+\textbf{Problem Regime} & \textbf{Prior Status} & \textbf{This Paper (No WGS or Phasing)} \\
+\midrule
+Multi-locus untagged additive &
+OLS normal equations~\cite{delosCampos2019}; sequencing/ARG conditioning~\cite{Ignatieva2026,Wood2014} &
+\textbf{Thm.~\ref{thm:subspace}:} Exact 4D subspace $\Ladd(\theta)$ cut out by 5 equations $\bW(\theta)=\mathbf{0}$; $K=1$ converse \& cis-only iff \\
+\addlinespace[3pt]
+Linkage equilibrium ($D=0$) &
+Heuristic LD pruning ($r^2>0.1$) focuses scans near $D\approx 0$ &
+\textbf{Thms.~\ref{thm:decomp}--\ref{thm:variance}:} Exact mean-blindness at $D=0$; cis-LD aids separation; $\dVar$ peaks at $D=0$ \\
+\addlinespace[3pt]
+Untagged dominance &
+Additive-only tests fail; sharp impossibility limits unknown &
+\textbf{Thm.~\ref{thm:cone}:} Exact $3\times 3$ Schoenberg--Gram cone $\Kquad(\theta)$ ($K=1$ \& same-sign); sharp $K=2,3,4$ mixed-sign limits \\
+\addlinespace[3pt]
+Finite-sample power &
+No analytical Pitman efficiency law under dominance immunity &
+\textbf{Thm.~\ref{thm:pitman}:} $S_{W_5}\le 1/4$ vs.\ $S_{\mathrm{quad}}\le 1/64$ ($16\times$ penalty; repulsion face $r^{2*}=1/9$; equal-MAF $r^{2*}=0.1321$) \\
+\addlinespace[3pt]
+Multi-ancestry \& empirical &
+Single-ancestry blind spots; uncalibrated dropout artifacts &
+\textbf{Thm.~\ref{thm:multianc} \& \S\ref{sec:1000g}--\ref{sec:mice}:} $54.8\%$--$72.2\%$ blind-pair rescue; $0$ hits ($\Tquad\ge 4.0$) in human \& mouse; \emph{APOBEC3A/B} audit \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Mathematical Theory}\label{sec:theory}
+
+\subsection{Setup, Notation, and the Five Linear Invariants}\label{subsec:setup}
+
+Consider a diploid population genotyped at two biallelic tag markers $G_1, G_2 \in \{0, 1, 2\}$. Each individual carries an unordered pair of two-locus haplotypes $\{h^{(1)}, h^{(2)}\}$ drawn from $\Hset := \{00, 01, 10, 11\}$, where $h^{(m)} = (b_1^{(m)}, b_2^{(m)}) \in \{0, 1\}^2$, $G_1 = b_1^{(1)} + b_1^{(2)}$, and $G_2 = b_2^{(1)} + b_2^{(2)}$. Let $\bp = (p_{00}, p_{01}, p_{10}, p_{11})^\top \in \Delta_3$ be the population haplotype distribution, with $p_h > 0$ for every $h \in \Hset$ in the interior of the simplex (boundary faces are treated explicitly in Theorem~\ref{thm:pitman}). Write $f_1 := p_{10} + p_{11}$ and $f_2 := p_{01} + p_{11}$ for the marginal allele frequencies, $D := p_{00} p_{11} - p_{01} p_{10}$ for the linkage disequilibrium covariance, and under two-locus HWE ($h^{(1)}, h^{(2)} \stackrel{\mathrm{i.i.d.}}{\sim} \bp$) define the double-heterozygote cis-phase (coupling) probability
+\begin{equation}\label{eq:theta}
+  \theta \;:=\; \Prob\bigl(\{h^{(1)}, h^{(2)}\} = \{00, 11\} \;\big|\; G_1 = 1, G_2 = 1\bigr) \;=\; \frac{p_{00} p_{11}}{p_{00} p_{11} + p_{01} p_{10}} \;\in\; (0, 1),
+\end{equation}
+which satisfies
+\begin{equation}\label{eq:one-minus-2theta}
+  1 - 2\theta \;=\; \frac{p_{01} p_{10} - p_{00} p_{11}}{p_{00} p_{11} + p_{01} p_{10}} \;=\; -\,\frac{D}{p_{00} p_{11} + p_{01} p_{10}}.
+\end{equation}
+We distinguish unphased diploid genotype probabilities $P_{g_1 g_2} := \Prob(G_1 = g_1, G_2 = g_2)$ for $(g_1, g_2) \in \{0, 1, 2\}^2$ from unordered diplotype probabilities $P^{\mathrm{dip}}_{\{h, h'\}} := \Prob(\{h^{(1)}, h^{(2)}\} = \{h, h'\})$ for $h, h' \in \Hset$.
+
+For a quantitative trait $Y \in \R$, denote the nine conditional cell means and variances by $\mu_{g_1 g_2} := \E[Y \mid G_1 = g_1, G_2 = g_2]$ and $\sigma^2_{g_1 g_2} := \Var(Y \mid G_1 = g_1, G_2 = g_2)$, ordered as $\bmu = (\mu_{00}, \mu_{01}, \mu_{02}, \mu_{10}, \mu_{11}, \mu_{12}, \mu_{20}, \mu_{21}, \mu_{22})^\top \in \R^9$. Define the five zero-parameter linear invariants $\bW(\theta) = L(\theta)\bmu = (W_1, W_2, W_3, W_4, W_5(\theta))^\top \in \R^5$:
+\begin{equation}\label{eq:W-invariants}
+\begin{aligned}
+  W_1 &:= 2\mu_{01} - \mu_{00} - \mu_{02}, & W_2 &:= 2\mu_{10} - \mu_{00} - \mu_{20}, \\
+  W_3 &:= 2\mu_{12} - \mu_{02} - \mu_{22}, & W_4 &:= 2\mu_{21} - \mu_{20} - \mu_{22}, \\
+  W_5(\theta) &:= \mu_{11} - \frac{\theta}{2}(\mu_{00} + \mu_{22}) - \frac{1 - \theta}{2}(\mu_{02} + \mu_{20}),
+\end{aligned}
+\end{equation}
+and the additive-by-additive corner interaction contrast
+\begin{equation}\label{eq:IAA}
+  \IAA \;:=\; \mu_{00} + \mu_{22} - \mu_{02} - \mu_{20}.
+\end{equation}
+
+\subsection{Four-Dimensional Phantom-Epistasis Subspace and Cis-Only Equivalence}\label{subsec:thm1}
+
+\begin{customthm}[Exact 4D phantom subspace, $K=1$ converse, and cis-only equivalence]{1}\label{thm:subspace}
+Assume two-locus HWE with $p_h > 0$ for all $h \in \Hset$, and consider the class $\Aadd$ of chromosome-local multi-locus untagged additive genetic architectures
+\begin{equation}\label{eq:add-arch}
+  Y \;=\; \mu_0 + \sum_{k=1}^K \beta_k \bigl(U_k^{(1)} + U_k^{(2)}\bigr) + \varepsilon, \qquad \E[\varepsilon \mid G_1, G_2] = 0,
+\end{equation}
+where $K \ge 1$, $\beta_1, \dots, \beta_K \in \R$, and the chromosome pairs $(h^{(1)}, \bU^{(1)})$ and $(h^{(2)}, \bU^{(2)})$ (with $\bU^{(m)} = (U_1^{(m)}, \dots, U_K^{(m)}) \in \{0, 1\}^K$) are independent and identically distributed across $m \in \{1, 2\}$, so each untagged allele depends only on its own chromosome's tag haplotype with marginals $q_{k, h} := \Prob(U_k^{(m)} = 1 \mid h^{(m)} = h) \in [0, 1]$. Then:
+\begin{enumerate}
+\item \emph{(Exact 4D subspace.)} A nine-genotype mean vector $\bmu \in \R^9$ arises from some architecture in $\Aadd$ if and only if it belongs to the four-dimensional linear subspace
+\begin{equation}\label{eq:Ladd}
+  \Ladd(\theta) \;:=\; \bigl\{\bmu \in \R^9 : W_1 = W_2 = W_3 = W_4 = W_5(\theta) = 0\bigr\}.
+\end{equation}
+\item \emph{(Single-variant converse.)} Every $\bmu \in \Ladd(\theta)$ is realized identically by a single binary untagged additive variant ($K = 1$, $U^{(m)} \in \{0, 1\}$) with $\beta_U \ge 0$ and $q_h \in [0, 1]$.
+\item \emph{(Cis-only equivalence.)} Every purely intra-chromosomal haplotype-additive model $Y_{\mathrm{cis}} = \sum_{h \in \Hset} c_h (\ind_{h^{(1)} = h} + \ind_{h^{(2)} = h}) + \varepsilon$ (with $\E[\varepsilon \mid h^{(1)}, h^{(2)}] = 0$) lies in $\Ladd(\theta)$ and shares identical ordered-diplotype means $\E[Y \mid \{h^{(1)}, h^{(2)}\}] = c_{h^{(1)}} + c_{h^{(2)}}$ with the single binary untagged additive variant taking $\mu_0 = 2 c_{\min}$, $\beta_U = c_{\max} - c_{\min}$, and $q_h = (c_h - c_{\min})/(c_{\max} - c_{\min})$ whenever $c_{\max} > c_{\min}$. In particular, the cis-product interaction $Y = \beta_{\mathrm{cis}}(b_1^{(1)} b_2^{(1)} + b_1^{(2)} b_2^{(2)}) + \varepsilon$ is indistinguishable in diplotype means from a single untagged additive allele confined to haplotype $11$ ($q_{11} = 1$, $q_{00} = q_{01} = q_{10} = 0$). Conversely, on $\Ladd(\theta)$, $\IAA = 2(a_{00} + a_{11} - a_{01} - a_{10})$ takes arbitrary real values.
+\end{enumerate}
+\end{customthm}
+
+\begin{proof}
+By the chromosome-local i.i.d.\ assumption, $\E[U_k^{(m)} \mid h^{(1)}, h^{(2)}] = q_{k, h^{(m)}}$. Defining $a_h := \frac{\mu_0}{2} + \sum_{k=1}^K \beta_k q_{k, h}$ gives, for the genetic part $Y - \varepsilon$, $\E[Y - \varepsilon \mid \{h^{(1)}, h^{(2)}\} = \{h, h'\}] = a_h + a_{h'}$. (Model~\eqref{eq:add-arch} assumes only $\E[\varepsilon \mid G_1, G_2] = 0$, so $\varepsilon$ need not have mean zero given the phased diplotype.) Averaging over the diplotypes in each genotype cell and using $\E[\varepsilon \mid G_1, G_2] = 0$ gives $\mu_{g_1 g_2} = \E[Y - \varepsilon \mid G_1 = g_1, G_2 = g_2]$. Any genotype $(g_1, g_2) \neq (1, 1)$ determines $\{h, h'\}$ uniquely: $\mu_{00} = 2 a_{00}$, $\mu_{01} = a_{00} + a_{01}$, $\mu_{02} = 2 a_{01}$, $\mu_{10} = a_{00} + a_{10}$, $\mu_{12} = a_{01} + a_{11}$, $\mu_{20} = 2 a_{10}$, $\mu_{21} = a_{10} + a_{11}$, and $\mu_{22} = 2 a_{11}$. In $(1, 1)$, averaging over latent phase yields $\mu_{11} = \theta(a_{00} + a_{11}) + (1 - \theta)(a_{01} + a_{10})$. Substituting into~\eqref{eq:W-invariants} gives $\bW(\theta) = \mathbf{0}$. On the five non-corner entries $(\mu_{01}, \mu_{10}, \mu_{12}, \mu_{21}, \mu_{11})$, the $5 \times 9$ matrix $L(\theta)$ equals $\mathrm{diag}(2, 2, 2, 2, 1)$ (rank $5$), so $\dim \ker L(\theta) = 4$. Because the haplotype map $A(\theta) \colon \R^4 \to \R^9$ satisfies $\mathrm{im}\,A(\theta) \subseteq \ker L(\theta)$ and restricts to $2 I_4$ (rank $4$) on the four homozygote corners, $\mathrm{im}\,A(\theta) = \ker L(\theta) = \Ladd(\theta)$.
+
+For~(2), define $a_h := \frac{1}{2}\mu_{2 h_1, 2 h_2}$. If $a_{\max} = a_{\min}$, take $\beta_U = 0$ and $\mu_0 = 2 a_{\min}$. Otherwise put $\mu_0 := 2 a_{\min}$, $\beta_U := a_{\max} - a_{\min} > 0$, and $q_h := (a_h - a_{\min})/(a_{\max} - a_{\min}) \in [0, 1]$, drawing $U^{(m)} \mid h^{(m)} = h \sim \mathrm{Bernoulli}(q_h)$ independently for $m \in \{1, 2\}$, and taking $\varepsilon = 0$. Part~(3) follows at once by taking $a_h = c_h$.
+\end{proof}
+
+\subsection{Saturated Diploid Decomposition, Inbreeding Invariance, and Wahlund Bounds}\label{subsec:thm2}
+
+\begin{customthm}[Saturated diploid decomposition and direct-dominance-immune contrast]{2A}\label{thm:decomp}
+Under the saturated nine-genotype diploid parameterization
+\begin{equation}\label{eq:saturated}
+\begin{aligned}
+  \E[Y \mid G_1, G_2] &= \mu_0 + \alpha_1 G_1 + \alpha_2 G_2 + \delta_1 \ind_{G_1=1} + \delta_2 \ind_{G_2=1} \\
+  &\quad + \beta_{AA} G_1 G_2 + \beta_{AD} G_1 \ind_{G_2=1} + \beta_{DA} \ind_{G_1=1} G_2 + \beta_{DD} \ind_{G_1=1}\ind_{G_2=1},
+\end{aligned}
+\end{equation}
+the five invariants satisfy
+\begin{equation}\label{eq:W-saturated}
+\begin{aligned}
+  W_1 &= 2\delta_2, \qquad W_2 = 2\delta_1, \qquad W_3 = 2\delta_1 + 4\beta_{DA}, \qquad W_4 = 2\delta_2 + 4\beta_{AD}, \\
+  W_5(\theta) &= \delta_1 + \delta_2 + \beta_{AA}(1 - 2\theta) + \beta_{AD} + \beta_{DA} + \beta_{DD}.
+\end{aligned}
+\end{equation}
+In particular:
+\begin{enumerate}
+\item The direct-dominance-immune contrast
+\begin{equation}\label{eq:W5-tilde}
+  \widetilde{W}_5(\theta) \;:=\; W_5(\theta) - \frac{1}{4}\bigl(W_1 + W_2 + W_3 + W_4\bigr) \;=\; \beta_{AA}(1 - 2\theta) + \beta_{DD}
+\end{equation}
+vanishes identically on $\Ladd(\theta)$ and cancels direct marginal dominance $(\delta_1, \delta_2)$ and $A \times D / D \times A$ terms $(\beta_{AD}, \beta_{DA})$.
+\item For pure diploid $G_1 G_2$ epistasis ($\delta_1 = \delta_2 = \beta_{AD} = \beta_{DA} = \beta_{DD} = 0$), we have $W_1 = W_2 = W_3 = W_4 = 0$ and
+\begin{equation}\label{eq:W5-pure}
+  W_5(\theta) \;=\; \widetilde{W}_5(\theta) \;=\; \beta_{AA}(1 - 2\theta) \;=\; -\beta_{AA}\,\frac{D}{p_{00} p_{11} + p_{01} p_{10}}.
+\end{equation}
+At linkage equilibrium ($D = 0 \iff \theta = 1/2$), pure diploid $G_1 G_2$ epistasis therefore lies inside $\Ladd(1/2)$ (exact nine-cell mean-blindness), whereas for $D \neq 0$ it separates from $\Ladd(\theta)$ with finite-sample power governed by Theorem~\ref{thm:pitman}.
+\end{enumerate}
+\end{customthm}
+
+\begin{customthm}[Wright inbreeding fixed-point invariance and haplotype-level Wahlund bound]{2B}\label{thm:inbreeding}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Homogeneous Wright inbreeding.)} Suppose the diplotype distribution follows homogeneous Wright inbreeding with parameter $F \in [\max_h(-p_h/(1 - p_h)), 1)$: $P^{\mathrm{dip}}_{\{h, h\}} = (1 - F) p_h^2 + F p_h \ge 0$ and $P^{\mathrm{dip}}_{\{h, h'\}} = 2(1 - F) p_h p_{h'}$ for $h \neq h'$. (For $F \ge 0$, maternal and paternal chromosomes are identical-by-descent with probability $F$, sharing both $h$ and linked untagged alleles $\bU$.) For every $F \in [0, 1)$, linearity of expectation keeps $\mu_{2 h_1, 2 h_2} = 2 a_h$ at each homozygote corner even when IBD forces $\bU^{(1)} = \bU^{(2)}$, while heterozygous genotypes have zero IBD probability; hence $\theta_{\mathrm{true}} = p_{00} p_{11}/(p_{00} p_{11} + p_{01} p_{10})$ and $\bW(\theta_{\mathrm{true}}) = \mathbf{0}$ still hold. Furthermore, for every valid $F \in [\max_h(-p_h/(1 - p_h)), 1)$, $\bp$ is a stationary fixed point of the population HWE-EM iteration. Writing $P_{00} = P^{\mathrm{dip}}_{\{00, 00\}}$, $P_{01} = P^{\mathrm{dip}}_{\{00, 01\}}$, $P_{10} = P^{\mathrm{dip}}_{\{00, 10\}}$, and $P_{11} = P^{\mathrm{dip}}_{\{00, 11\}} + P^{\mathrm{dip}}_{\{01, 10\}}$, one HWE-EM step at $(\bp, \theta_{\mathrm{true}})$ yields
+\begin{equation}\label{eq:em-fixed}
+  \frac{1}{2}\bigl(2 P_{00} + P_{01} + P_{10} + P_{11}\theta_{\mathrm{true}}\bigr) \;=\; F p_{00} + (1 - F) p_{00}(p_{00} + p_{01} + p_{10} + p_{11}) \;=\; p_{00},
+\end{equation}
+and similarly for $p_{01}, p_{10}, p_{11}$. (Scope note: at $F > 0$, homozygote corners carry conditional IBD probability $f_h := F/((1 - F) p_h + F)$, adding $O(F)$ terms to corner variances $\sigma^2_{hh} = \sigma_\varepsilon^2 + 2(1 + f_h) v_h$ and multiplying homozygote heterozygosity probabilities by $1 - f_h$ in Theorems~\ref{thm:variance} and~\ref{thm:cone}; Theorems~\ref{thm:variance}--\ref{thm:cone} are therefore exact at $F = 0$ with $O(F)$ perturbations under inbreeding.)
+\item \emph{(Haplotype-level Wahlund stratification bound.)} Let the cohort be a mixture of $S$ panmictic subpopulations with weights $\pi_s > 0$ ($\sum_s \pi_s = 1$), haplotype laws $\bp^{(s)}$, and baseline means $\mu_0^{(s)}$ (zero genetic effect inside each subpopulation; $\bar{\mu}_0 := \sum_s \pi_s \mu_0^{(s)}$). Denote the posterior subpopulation weights given $g \in \{0, 1, 2\}^2$ by $\pi(s \mid g) := \pi_s P_g^{(s)} / \sum_{s'} \pi_{s'} P_g^{(s')}$, and put $\Delta_{\mathrm{hap}} := \max_{g \in \{0, 1, 2\}^2} \TV(\pi(\cdot \mid g), \pi)$ with $\TV(\nu, \pi) = \frac{1}{2}\sum_s |\nu_s - \pi_s|$. Then for all $\theta \in [0, 1]$,
+\begin{equation}\label{eq:wahlund}
+  |W_i(\theta)| \;\le\; 2\|L_i(\theta)\|_1 \max_s |\mu_0^{(s)} - \bar{\mu}_0| \cdot \Delta_{\mathrm{hap}} \qquad (\|L_1\|_1 = \dots = \|L_4\|_1 = 4,\; \|L_5(\theta)\|_1 = 2).
+\end{equation}
+This Wahlund bias can stay nonzero even when marker-level $\FST = 0$ if two-locus LD $D^{(s)}$ differs across subpopulations: an equal mixture of $\bp^{(1)} = (\frac{3}{8}, \frac{1}{8}, \frac{1}{8}, \frac{3}{8})$ and $\bp^{(2)} = (\frac{1}{4}, \frac{1}{4}, \frac{1}{4}, \frac{1}{4})$ (both with $f_1 = f_2 = \frac{1}{2}$, so $\FST = 0$) and $\mu_0^{(1)} = +1$, $\mu_0^{(2)} = -1$ gives pooled $W_1 = -32/455 \neq 0$.
+\end{enumerate}
+\end{customthm}
+
+\begin{proof}[Proof of Theorems~\ref{thm:decomp} and~\ref{thm:inbreeding}]
+Plugging~\eqref{eq:saturated} directly into~\eqref{eq:W-invariants} gives~\eqref{eq:W-saturated}--\eqref{eq:W5-pure}. Part~(1) of Theorem~\ref{thm:inbreeding} follows because $\{h^{(1)} = h^{(2)}\} \cap \{G_1 = 1 \text{ or } G_2 = 1\} = \emptyset$ together with~\eqref{eq:em-fixed}. For~(2), Bayes' rule gives $\mu_g - \bar{\mu}_0 = \sum_s (\pi(s \mid g) - \pi_s)(\mu_0^{(s)} - \bar{\mu}_0)$, so H\"older's inequality yields $|\mu_g - \bar{\mu}_0| \le 2\Delta_{\mathrm{hap}}\max_s |\mu_0^{(s)} - \bar{\mu}_0|$. Since each row $L_i(\theta)$ sums to zero, $W_i(\theta) = \sum_g L_{i, g}(\theta)(\mu_g - \bar{\mu}_0)$, giving~\eqref{eq:wahlund}. For the equal-MAF mixture, direct arithmetic gives $P_{00} = P_{22} = \frac{13}{128}$, $P_{02} = P_{20} = \frac{5}{128}$, $P_{01} = \frac{7}{64}$, $\mu_{00} = \frac{5}{13}$, $\mu_{02} = -\frac{3}{5}$, $\mu_{01} = -\frac{1}{7}$, and $W_1 = -\frac{2}{7} - \frac{5}{13} + \frac{3}{5} = -\frac{32}{455}$.
+\end{proof}
+
+\subsection{Double-Heterozygote Mean--Variance Complementarity and Switch-Error Attenuation}\label{subsec:thm3}
+
+\begin{customthm}[Variance contrast, complementarity, and Bayes switch-error attenuation]{3}\label{thm:variance}
+Assume two-locus HWE ($p_h > 0$) and the chromosome-local untagged additive or cis-only model~\eqref{eq:add-arch} with diplotype-and-allele residual exogeneity and homoscedasticity:
+\begin{equation}\label{eq:exog}
+  \E\bigl[\varepsilon \;\big|\; h^{(1)}, h^{(2)}, \bU^{(1)}, \bU^{(2)}\bigr] = 0, \qquad
+  \Var\bigl(\varepsilon \;\big|\; h^{(1)}, h^{(2)}, \bU^{(1)}, \bU^{(2)}\bigr) = \sigma_\varepsilon^2,
+\end{equation}
+allowing arbitrary unknown haplotype-specific untagged genetic variances $v_h := \Var\bigl(\sum_{k=1}^K \beta_k U_k^{(m)} \mid h^{(m)} = h\bigr) \ge 0$ for each $h \in \Hset$. Then:
+\begin{enumerate}
+\item \emph{(Haplotype-heteroscedasticity-immune variance identity.)} Put $\bar{\sigma}^2_{\theta\text{-corner}} := \frac{\theta}{2}(\sigma^2_{00} + \sigma^2_{22}) + \frac{1 - \theta}{2}(\sigma^2_{02} + \sigma^2_{20})$. All four unknown variances $(v_{00}, v_{01}, v_{10}, v_{11})$ and $\sigma_\varepsilon^2$ cancel identically:
+\begin{equation}\label{eq:dvar}
+  \dVar(1, 1) \;:=\; \sigma^2_{11} - \bar{\sigma}^2_{\theta\text{-corner}} \;=\; \theta(1 - \theta)\,\frac{\IAA^2}{4} \;\ge\; 0.
+\end{equation}
+The four single-heterozygote edge variances obey $\sigma^2_{01} = \frac{1}{2}(\sigma^2_{00} + \sigma^2_{02})$, $\sigma^2_{10} = \frac{1}{2}(\sigma^2_{00} + \sigma^2_{20})$, $\sigma^2_{12} = \frac{1}{2}(\sigma^2_{02} + \sigma^2_{22})$, and $\sigma^2_{21} = \frac{1}{2}(\sigma^2_{20} + \sigma^2_{22})$. Under pure diploid epistasis $Y = f(G_1, G_2) + \varepsilon$ with~\eqref{eq:exog}, $\dVar(1, 1) \equiv 0$.
+\item \emph{(Mean--variance complementarity.)} Because $(1 - 2\theta)^2 + 4\theta(1 - \theta) \equiv 1$ on $(0, 1)$, $\dVar(1, 1)$ attains its maximum $\IAA^2 / 16$ at $D = 0$ ($\theta = 1/2$), where $W_5(1/2) = 0$.
+\item \emph{(Disjoint phased contrast and switch-error attenuation.)} For double heterozygotes $(1, 1)$, let $Z \in \{\mathrm{cis} = \{00, 11\},\; \mathrm{trans} = \{01, 10\}\}$ be the true phase ($\Prob(Z = \mathrm{cis}) = \theta$). Then $\dph := \E[Y \mid Z = \mathrm{cis}] - \E[Y \mid Z = \mathrm{trans}]$ equals $\frac{1}{2}\IAA$ for every model in $\Aadd$ (and every cis-only model), and equals $0$ for pure diploid $f(G_1, G_2) + \varepsilon$, using samples disjoint from the four homozygote corners defining $\IAA$. Under genotype-only phasing ($\hat{Z} \perp Y \mid Z$) with symmetric switch error $p_{\mathrm{sw}} := \Prob(\hat{Z} \neq Z \mid Z) \in [0, 1/2)$ and called cis fraction $\theta' := \theta(1 - p_{\mathrm{sw}}) + (1 - \theta) p_{\mathrm{sw}}$, Bayes' rule yields
+\begin{equation}\label{eq:switch}
+  \E\bigl[Y \mid \hat{Z} = \mathrm{cis}\bigr] - \E\bigl[Y \mid \hat{Z} = \mathrm{trans}\bigr] \;=\; \frac{\theta(1 - \theta)(1 - 2 p_{\mathrm{sw}})}{\theta'(1 - \theta')}\,\frac{\IAA}{2}.
+\end{equation}
+The prefactor obeys $\frac{\theta(1 - \theta)(1 - 2 p_{\mathrm{sw}})}{\theta'(1 - \theta')} \le 1 - 2 p_{\mathrm{sw}}$, with equality iff $\theta = 1/2$ or $p_{\mathrm{sw}} = 0$; attenuation therefore worsens in strong cis-LD as $\theta$ departs from $1/2$. Neither $W_5(\theta)$ nor $\dVar(1, 1)$ uses phase calls.
+\end{enumerate}
+\end{customthm}
+
+\begin{proof}
+By the chromosome-local i.i.d.\ law and~\eqref{eq:exog}, we have $\sigma^2_{2 h_1, 2 h_2} = \sigma_\varepsilon^2 + 2 v_h$ and $\sigma^2_{\text{edge}(h, h')} = \sigma_\varepsilon^2 + v_h + v_{h'}$. Conditioning on true phase in $(1, 1)$ gives $\Var(Y \mid 1, 1, Z = \mathrm{cis}) = (\sigma^2_{00} + \sigma^2_{22})/2$, $\Var(Y \mid 1, 1, Z = \mathrm{trans}) = (\sigma^2_{02} + \sigma^2_{20})/2$, and $\dph = (a_{00} + a_{11}) - (a_{01} + a_{10}) = \IAA/2$. Applying the law of total variance over $Z$ proves~\eqref{eq:dvar}. To obtain~\eqref{eq:switch}, Bayes' rule gives $\Prob(Z = \mathrm{cis} \mid \hat{Z} = \mathrm{cis}) = \theta(1 - p_{\mathrm{sw}})/\theta'$ and $\Prob(Z = \mathrm{cis} \mid \hat{Z} = \mathrm{trans}) = \theta p_{\mathrm{sw}}/(1 - \theta')$. Taking their difference gives $\frac{\theta(1 - p_{\mathrm{sw}})(1 - \theta') - \theta p_{\mathrm{sw}}\theta'}{\theta'(1 - \theta')} = \frac{\theta(1 - \theta)(1 - 2 p_{\mathrm{sw}})}{\theta'(1 - \theta')}$. Since $\theta'(1 - \theta') = \theta(1 - \theta) + p_{\mathrm{sw}}(1 - p_{\mathrm{sw}})(1 - 2\theta)^2 \ge \theta(1 - \theta)$, the attenuation factor is strictly smaller than $1 - 2 p_{\mathrm{sw}}$ whenever $\theta \neq 1/2$ and $p_{\mathrm{sw}} > 0$.
+\end{proof}
+
+\subsection{Schoenberg--Gram Dominance Cone and Mixed-Sign Impossibility Boundaries}\label{subsec:thm4}
+
+\begin{customthm}[Schoenberg--Gram cone and sharp $K = 2, 3, 4$ mixed-sign frontiers]{4}\label{thm:cone}
+Extend~\eqref{eq:add-arch} under two-locus HWE and chromosome-local i.i.d.\ $(h^{(m)}, \bU^{(m)})$ to untagged variants with additive effects $a_k$ and dominance deviations $d_k$:
+\begin{equation}\label{eq:dom-arch}
+  Y \;=\; \mu_0 + \sum_{k=1}^K \Bigl[a_k\bigl(U_k^{(1)} + U_k^{(2)}\bigr) + d_k\,\ind_{U_k^{(1)} + U_k^{(2)} = 1}\Bigr] + \varepsilon, \qquad
+  \E\bigl[\varepsilon \mid h^{(1)}, h^{(2)}, \bU^{(1)}, \bU^{(2)}\bigr] = 0.
+\end{equation}
+\begin{enumerate}
+\item \emph{(Squared-distance identities.)} The five invariants satisfy
+\begin{equation}\label{eq:W-dom}
+\begin{aligned}
+  W_1 &= 2\sum_{k=1}^K d_k (q_{k, 00} - q_{k, 01})^2, & W_2 &= 2\sum_{k=1}^K d_k (q_{k, 00} - q_{k, 10})^2, \\
+  W_3 &= 2\sum_{k=1}^K d_k (q_{k, 01} - q_{k, 11})^2, & W_4 &= 2\sum_{k=1}^K d_k (q_{k, 10} - q_{k, 11})^2, \\
+  2 W_5(\theta) &= 2\sum_{k=1}^K d_k \Bigl[\theta(q_{k, 00} - q_{k, 11})^2 + (1 - \theta)(q_{k, 01} - q_{k, 10})^2\Bigr].
+\end{aligned}
+\end{equation}
+\item \emph{($3\times 3$ Schoenberg--Gram PSD cone $\Kquad(\theta)$.)} Suppose $K \ge 1$ with uniform-sign dominance ($d_k \ge 0$ for all $k$, defining $+\Kquad(\theta)$, or $d_k \le 0$ for all $k$, defining $-\Kquad(\theta)$; every single-locus $K = 1$ untagged variant lies in $\Kquad(\theta) := +\Kquad(\theta) \cup -\Kquad(\theta)$). Then $(W_1, W_2, W_3, W_4, 2 W_5(\theta))$ share uniform sign, and writing $e_i^2 := |W_i|$ ($i = 1, \dots, 4$), there exist $\ell_1^2, \ell_2^2 \ge 0$ such that
+\begin{equation}\label{eq:gram}
+  |2 W_5(\theta)| \;=\; \theta\,\ell_1^2 + (1 - \theta)\,\ell_2^2, \qquad
+  G := \frac{1}{2}\begin{pmatrix}
+    2 e_1^2 & e_1^2 + e_2^2 - \ell_2^2 & e_1^2 + \ell_1^2 - e_3^2 \\
+    e_1^2 + e_2^2 - \ell_2^2 & 2 e_2^2 & e_2^2 + \ell_1^2 - e_4^2 \\
+    e_1^2 + \ell_1^2 - e_3^2 & e_2^2 + \ell_1^2 - e_4^2 & 2\ell_1^2
+  \end{pmatrix} \succeq 0.
+\end{equation}
+Conversely, every uniform-sign vector $\bW$ satisfying~\eqref{eq:gram} is realized by at most $K \le 3$ binary same-sign dominant untagged variants, and every full nine-cell mean vector $\bmu$ with $\bW(\bmu) \in \Kquad(\theta)$ is realized by at most $K \le 4$ variants upon adding one additive variant for its $\Ladd(\theta)$ component. Single-locus ($K = 1$) realizability additionally requires $\mathrm{rank}(G) \le 1$. Condition~\eqref{eq:gram} strictly implies both the min-path quadrilateral bound
+\begin{equation}\label{eq:triangle}
+  |2 W_5(\theta)| \;\le\; \theta\min(e_1 + e_3,\, e_2 + e_4)^2 + (1 - \theta)\min(e_1 + e_2,\, e_3 + e_4)^2
+\end{equation}
+and Euler's quadrilateral inequality $\ell_1^2 + \ell_2^2 \le e_1^2 + e_2^2 + e_3^2 + e_4^2$ (via $\mathbf{a}^\top G\mathbf{a} \ge 0$ for $\mathbf{a} = (1, 1, -1)^\top$), giving at $\theta = 1/2$
+\begin{equation}\label{eq:euler-half}
+  2\widetilde{W}_5(1/2) \;=\; -4\sum_{k=1}^K d_k \left(\frac{q_{k, 00} + q_{k, 11}}{2} - \frac{q_{k, 01} + q_{k, 10}}{2}\right)^2,
+\end{equation}
+which is $\le 0$ for $d_k \ge 0$ and $\ge 0$ for $d_k \le 0$. Whenever $D \neq 0$ and $\beta_{AA} \neq 0$, pure diploid $G_1 G_2$ epistasis has $W_1 = \dots = W_4 = 0$ and $|2 W_5(\theta)| = 2|\beta_{AA}||1 - 2\theta| > 0$. It therefore sits strictly outside $\Kquad(\theta)$, separated from every single-locus ($K = 1$) and same-sign multi-locus ($K \ge 1$) untagged dominance model.
+\item \emph{(Sharp mixed-sign frontiers at $K = 2, 3, 4$.)} Once the signs of $d_k$ are free:
+\begin{itemize}
+\item \emph{$K = 2$ unadjusted rhombus:} Set $d_1 = +d > 0$, $d_2 = -d < 0$, $\bq_1 = (0, \frac{1}{2}, \frac{1}{2}, 1)$, and $\bq_2 = (\frac{1}{2}, 0, 1, \frac{1}{2})$. Then $W_1 = W_2 = W_3 = W_4 = 0$ and $W_5(\theta) = d(2\theta - 1)$, matching $\bW$ of diploid $G_1 G_2$ with $\beta_{AA} = -d$. For $a_1 = a_2 = 0$ under~\eqref{eq:exog}, however, $\dph = d \neq 0$ and $\dVar(1, 1) = d^2\theta(1 - \theta) > 0$.
+\item \emph{$K = 3$ phase- and $\dVar$-blind construction:} Add a third allele restricted to haplotype $11$ ($\bq_3 = (0, 0, 0, 1)$), with $(a_1, a_2, a_3) = (-1, 0, -1)$, $(d_1, d_2, d_3) = (+1, -1, 0)$, and $\mu_0 = \frac{1}{2}$. This model matches all nine genotype means and both phased double-heterozygote means ($-1$, giving $\dph = 0$) of $-G_1 G_2$. Its within-phase genetic variances ($\frac{1}{4}$ on $\{00, 11\}$ and $\frac{3}{4}$ on $\{01, 10\}$) also equal their corner baselines, so $\dph \equiv 0$ and $\dVar(1, 1) \equiv 0$ under~\eqref{eq:exog}, and $W_5(\theta) = 2\theta - 1$, which is nonzero whenever $D \neq 0$. (Edge-cell variances still differ, e.g.\ $\frac{5}{4}$ on $\{01, 11\}$ and $\{10, 11\}$, which a full nine-cell variance test can detect against homoscedastic $-G_1 G_2$.)
+\item \emph{$K = 4$ pointwise impossibility:} Let $n_h := \ind_{h^{(1)} = h} + \ind_{h^{(2)} = h} \in \{0, 1, 2\}$ denote haplotype copy counts (four deterministic alleles $U_h^{(m)} := \ind_{h^{(m)} = h}$). Every one of the ten unordered diplotypes satisfies
+\begin{equation}\label{eq:k4-id}
+  2 n_{11} + \frac{1}{2}\Bigl[-\ind_{n_{00}=1} + \ind_{n_{01}=1} + \ind_{n_{10}=1} - \ind_{n_{11}=1}\Bigr] \;\equiv\; G_1 G_2.
+\end{equation}
+Under matching noise $\varepsilon$, no observational test of phased means, variances, or full distributions can distinguish diploid $G_1 G_2$ epistasis from unrestricted $K \ge 4$ mixed-sign untagged dominance, and phased means plus $\dVar$ already fail at $K = 3$.
+\end{itemize}
+\end{enumerate}
+\end{customthm}
+
+\begin{proof}
+Under HWE and chromosome-local alleles, $\Prob(U_k^{(1)} + U_k^{(2)} = 1 \mid \{h, h'\}) = q_{k, h} + q_{k, h'} - 2 q_{k, h} q_{k, h'}$. The linear part lies in $\Ladd(\theta)$ and vanishes under $\bW(\theta)$, leaving $-2\sum_k d_k q_{k, h} q_{k, h'}$. Substituting into~\eqref{eq:W-invariants} gives~\eqref{eq:W-dom}. When $d_k \ge 0$, define $(\bx_h)_k := \sqrt{2 d_k}\, q_{k, h} \in \R^K$ and translate $\bx_{00} \mapsto \mathbf{0}$. The Gram matrix of $(\bx_{01} - \bx_{00}, \bx_{10} - \bx_{00}, \bx_{11} - \bx_{00})$ is $G \succeq 0$ in~\eqref{eq:gram}, with $\mathrm{rank}(G) \le 1$ if $K = 1$. Conversely, any $G \succeq 0$ admits a Cholesky factorization $G = X^\top X$ ($X \in \R^{3\times 3}$), whose columns yield four points $\by_h \in \R^3$ with matching squared distances. Shifting and scaling each coordinate $k \in \{1, 2, 3\}$ to $q_{k, h} = (y_{k, h} - \min_{h'} y_{k, h'})/\Delta_k \in [0, 1]$ with $d_k = \Delta_k^2 / 2 > 0$ realizes $\bW$ using at most $3$ variants. Adding one additive variant from Theorem~\ref{thm:subspace}(2) realizes any $\bmu$ with $\bW(\bmu) \in \Kquad(\theta)$ using at most $4$ variants. Bounds~\eqref{eq:triangle}--\eqref{eq:euler-half} and the $K = 2$ rhombus follow directly from~\eqref{eq:W-dom}.
+
+For the $K = 3$ example, evaluating on all ten unordered diplotypes gives $\E[Y \mid \{h, h'\}] = -G_1 G_2$, with $\E[Y \mid \{00, 11\}] = \E[Y \mid \{01, 10\}] = -1$. The genetic variances equal $v_{\{00, 00\}} = v_{\{11, 11\}} = \frac{1}{4}$, $v_{\{01, 01\}} = v_{\{10, 10\}} = \frac{3}{4}$, $v_{\{00, 11\}} = \frac{1}{4} = \frac{1}{2}(v_{\{00, 00\}} + v_{\{11, 11\}})$, and $v_{\{01, 10\}} = \frac{3}{4} = \frac{1}{2}(v_{\{01, 01\}} + v_{\{10, 10\}})$, so $\dph = 0$ and $\dVar(1, 1) = 0$. Direct verification of~\eqref{eq:k4-id} on each diplotype confirms pointwise equality with $G_1 G_2$: $(00, 00), (01, 01), (10, 10) \mapsto 0$; $(00, 01), (00, 10) \mapsto \frac{1}{2}(-1 + 1) = 0$; $(00, 11) \mapsto 2 + \frac{1}{2}(-1 - 1) = 1$; $(01, 10) \mapsto \frac{1}{2}(1 + 1) = 1$; $(01, 11), (10, 11) \mapsto 2 + \frac{1}{2}(1 - 1) = 2$; and $(11, 11) \mapsto 4$.
+\end{proof}
+
+\subsection{Delta-Method Inference, Global \texorpdfstring{$1/64$}{1/64} Supremum, and \texorpdfstring{$16\times$}{16x} Pitman Penalty}\label{subsec:thm5}
+
+\begin{customthm}[Orthogonal variance decomposition of $\hat{W}_5(\hat{\theta}_{\EM})$]{5A}\label{thm:delta}
+Given $N$ i.i.d.\ diploid individuals with cell counts $\bn \sim \mathrm{Multinomial}(N, \bP)$, sample cell means $\hat{\mu}_{g_1 g_2}$, and unphased EM estimator $\hat{\theta}_{\EM} = \hat{p}_{00}\hat{p}_{11}/(\hat{p}_{00}\hat{p}_{11} + \hat{p}_{01}\hat{p}_{10})$, conditional unbiasedness $\Cov(\hat{\mu}_{g_1 g_2} - \mu_{g_1 g_2},\, \hat{\theta}_{\EM} \mid \bn) = 0$ yields
+\begin{equation}\label{eq:var-decomp}
+  \Var\bigl(\hat{W}_5(\hat{\theta}_{\EM})\bigr) \;=\; \underbrace{\frac{\sigma^2_{11}}{n_{11}} + \frac{\theta^2}{4}\left(\frac{\sigma^2_{00}}{n_{00}} + \frac{\sigma^2_{22}}{n_{22}}\right) + \frac{(1 - \theta)^2}{4}\left(\frac{\sigma^2_{02}}{n_{02}} + \frac{\sigma^2_{20}}{n_{20}}\right)}_{V_{\mathrm{pheno}}(\theta)} \;+\; \underbrace{\frac{\IAA^2}{4}\,\Var(\hat{\theta}_{\EM})}_{V_\theta} \;+\; o(N^{-1}),
+\end{equation}
+where $\Var(\hat{\theta}_{\EM}) = \nabla_{\bp}\theta^\top \mathcal{I}_{\mathrm{unphased}}(\bp)^{-1} \nabla_{\bp}\theta / N + o(N^{-1})$ uses the $3\times 3$ unphased multinomial Fisher information matrix.
+\end{customthm}
+
+\begin{customthm}[Pitman non-centrality laws, global $1/64$ supremum, and $16\times$ penalty]{5B}\label{thm:pitman}
+Consider local Pitman alternatives $\beta_{AA} = \delta/\sqrt{N}$ under homoscedastic noise $\sigma^2$ (where $V_\theta = O(N^{-2}) = o(V_{\mathrm{pheno}})$), and set $S_{W_5}(\bp) := (1 - 2\theta)^2 / [N V_{\mathrm{pheno}}(\theta)/\sigma^2]$ and $S_{\mathrm{quad}}(\bp) := \min_{\bw \in \Kquad(\theta)} (\bv - \bw)^\top \Sigma_W(\bp)^{-1}(\bv - \bw)$, with $\bv = (0, 0, 0, 0, 1 - 2\theta)^\top$ and $\Sigma_W(\bp) = L(\theta)\,\mathrm{diag}(P_{g_1 g_2}^{-1})\,L(\theta)^\top$. These Pitman constants use the population convention $n_{g_1 g_2}/N \to P_{g_1 g_2}$ (so $N V_{\mathrm{pheno}}(\theta)$ is evaluated at $n_{g_1 g_2} = N P_{g_1 g_2}$). The raw formulas, with $\mathrm{diag}(P_{g_1 g_2}^{-1})$ and $\theta$, are defined on the interior $\bp \in \mathrm{int}(\Delta_3)$, where all nine cells have positive probability. On the boundary of $\Delta_3$ the raw formulas can be undefined (for example, $\theta$ is $0/0$ at $\bp = (1, 0, 0, 0)$); there $S_{W_5}$ means its closed form~\eqref{eq:SW5}, which extends continuously to all of $\Delta_3$, and statements about $S_{\mathrm{quad}}$ on boundary faces refer to limits from the interior. Then:
+\begin{enumerate}
+\item \emph{(Singularity cancellation and additive-only maximum.)} Every corner singularity $p_h^{-2}$ cancels in $S_{W_5}(\bp)$:
+\begin{equation}\label{eq:SW5}
+  S_{W_5}(\bp) \;\equiv\; \frac{4 D^2}{(p_{00} + p_{11})^2 + (p_{01} + p_{10})^2} \;\le\; \frac{1}{4} \qquad \text{for all } \bp \in \Delta_3,
+\end{equation}
+with unique maximum $S_{W_5}^* = \frac{1}{4}$ on the complete-LD boundaries $(\frac{1}{2}, 0, 0, \frac{1}{2})$ and $(0, \frac{1}{2}, \frac{1}{2}, 0)$ ($\MAF_1 = \MAF_2 = 1/2$, $r^2 = 1$). Along the equal-MAF symmetric slice ($f_1 = f_2 = 1/2$), $S_{W_5}(r^2) = \frac{r^2}{2(1 + r^2)}$ increases monotonically to $1/4$.
+\item \emph{(Equal-MAF four-haplotype cubic peak.)} Along $p_{00} = p_{11} = (1 + r)/4$, $p_{01} = p_{10} = (1 - r)/4$ ($r \in (0, 1)$), $S_{\mathrm{quad}}(\bp)$ vanishes at $r = 0$ (mean-blindness) and as $r \to 1$ (where $G_1 G_2 = G_1^2$ reduces to single-locus dominance), with closed form
+\begin{equation}\label{eq:Squad-sym}
+  S_{\mathrm{quad}}(r) \;=\; \frac{r^2(1 - r)^2}{4(5 r^2 + 2 r + 1)},
+\end{equation}
+uniquely maximized on $(0, 1)$ at the positive root of $5 r^3 + 3 r^2 + r - 1 = 0$ ($r^* \approx 0.3634909$, $r^{2*} \approx 0.1321256$, $S_{\mathrm{quad}}^* \approx 0.0056050$).
+\item \emph{(Global analytical upper bound $1/64$, approach from the interior, and $16\times$ penalty.)} For all $\bp \in \mathrm{int}(\Delta_3)$ (hence for interior limits on the boundary of $\Delta_3$),
+\begin{equation}\label{eq:Squad-global}
+  S_{\mathrm{quad}}(\bp) \;\le\; \frac{1}{64}\left(\frac{|1 - 2\theta|}{\max(\theta,\, 1 - \theta)}\right)^2 \;\le\; \frac{1}{64}.
+\end{equation}
+The supremum $\sup_{\bp \in \mathrm{int}(\Delta_3)} S_{\mathrm{quad}}(\bp) = \frac{1}{64} = 0.015625$ is approached continuously from the interior, and every interior sequence along which $S_{\mathrm{quad}} \to \frac{1}{64}$ has all its cluster points among the four allele relabelings of the point of the three-haplotype infinite-sites minor-allele repulsion face $\bp^* = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4}, 0)$ ($\MAF_1 = \MAF_2 = 1/4$, $|D^*| = 1/16$, $r^{2*} = 1/9$, $|D'| = 1$, $\theta^* = 0$). This imposes an exact $S_{W_5}^*/S_{\mathrm{quad}}^* = 16\times$ global local-alternative Pitman penalty ($2.788\times$ above the equal-MAF four-haplotype peak).
+\item \emph{(Complementary $D = 0$ variance-channel non-centrality.)} At $f_1 = f_2 = 1/2$, $D = 0$ ($\theta = 1/2$), under a Gaussian-null variance reference $\Var(s_g^2) = 2\sigma^4/(n_g - 1)$ (local scaling $\IAA = O(N^{-1/4})$, where fourth-moment excess is $o(1)$), the double-heterozygote variance channel achieves asymptotic non-centrality $N(\Delta\Var/\sigma^2)^2/16 = N(\IAA/\sigma)^4/4096$ for heteroscedasticity-immune $\dVar(1, 1)$ and $3 N(\Delta\Var/\sigma^2)^2/32 = 3 N(\IAA/\sigma)^4/8192$ under homoscedastic eight-cell baseline pooling.
+\end{enumerate}
+\end{customthm}
+
+\begin{proof}[Proof of Theorems~\ref{thm:delta} and~\ref{thm:pitman}]
+Conditioning $\hat{W}_5(\hat{\theta}_{\EM}) - W_5(\theta) = (\hat{W}_5(\theta) - W_5(\theta)) - \frac{1}{2}(\hat{\theta}_{\EM} - \theta)\hat{I}_{AA}$ on $\bn$ gives~\eqref{eq:var-decomp}. To prove~\eqref{eq:SW5}, put $Z := p_{00} p_{11} + p_{01} p_{10}$. Multiplying $(1 - 2\theta)^2 = D^2/Z^2$ and $N V_{\mathrm{pheno}}/\sigma^2 = [2 Z + p_{00}^2 + p_{11}^2 + p_{01}^2 + p_{10}^2]/(4 Z^2)$ by $4 Z^2$ yields $S_{W_5}(\bp) = 4 D^2/[(p_{00} + p_{11})^2 + (p_{01} + p_{10})^2]$. Set $u := p_{00} + p_{11} \in [0, 1]$. By AM--GM, $0 \le p_{00} p_{11} \le u^2/4$ and $0 \le p_{01} p_{10} \le (1 - u)^2/4$, so $|D| \le \frac{1}{4}\max(u^2, (1 - u)^2)$ and $S_{W_5}(\bp) \le \frac{1}{4}\frac{\max(u^4, (1 - u)^4)}{u^2 + (1 - u)^2} \le \frac{1}{4}$. Equality holds iff $u \in \{0, 1\}$ with equal active haplotypes.
+
+For~\eqref{eq:Squad-sym}, along the symmetric slice we have $\theta = \frac{(1 + r)^2}{2(1 + r^2)} > \frac{1}{2}$ and $1 - 2\theta = -\frac{2 r}{1 + r^2} < 0$. Every $\bw \in +\Kquad(\theta)$ obeys $w_5 \ge 0$, so projecting $\bv = (0, 0, 0, 0, 1 - 2\theta)^\top$ onto $\{w_5 \ge 0\}$ gives $S_{\mathrm{quad}}^+(r) \ge v_5^2 / \Sigma_W(\bp)_{55} = S_{W_5}(r) > S_{\mathrm{quad}}^-(r)$. Hence the minimum is attained on $-\Kquad(\theta)$. Define $\Lambda_{\mathrm{sym}} := W_5(\theta) - \frac{\theta}{2}(W_1 + W_2 + W_3 + W_4)$ with dual vector $\bu_{\mathrm{sym}} = (-\frac{\theta}{2}, -\frac{\theta}{2}, -\frac{\theta}{2}, -\frac{\theta}{2}, 1)^\top$. On $-\Kquad(\theta)$, Euler's inequality $\ell_1^2 + \ell_2^2 \le \sum_{i=1}^4 e_i^2$ and $\ell_1^2 \le \sum_{i=1}^4 e_i^2$ (for $\theta > \frac{1}{2}$) imply $\theta\ell_1^2 + (1 - \theta)\ell_2^2 = (1 - \theta)(\ell_1^2 + \ell_2^2) + (2\theta - 1)\ell_1^2 \le \theta\sum_{i=1}^4 e_i^2$, so $\bu_{\mathrm{sym}}^\top \bw \ge 0$ on $-\Kquad(\theta)$ with equality along $\bw(t) = -t(1, 1, 1, 1, 2\theta)^\top \in -\Kquad(\theta)$ ($t \ge 0$).
+
+Expanding $\Lambda_{\mathrm{sym}}$ in the nine-cell basis gives weights $+1$ on $(1, 1)$, $-\theta$ on the four edges, $+\theta/2$ on $(0, 0), (2, 2)$, and $(3\theta - 1)/2$ on $(0, 2), (2, 0)$. Summing $c_g^2/P_g$ yields $N\Var(\hat{\Lambda}_{\mathrm{sym}})/\sigma^2 = \frac{16(5 r^2 + 2 r + 1)}{(1 - r)^2(1 + r^2)^2}$, where the $r^3$ and $r^4$ terms cancel. By fourfold symmetry, the first four entries of $\Sigma_W(\bp)\bu_{\mathrm{sym}}$ are equal and strictly negative, so appropriate $t^*, \lambda > 0$ satisfy the KKT conditions $\bv - \bw(t^*) = -\lambda\Sigma_W(\bp)\bu_{\mathrm{sym}}$ and $\bu_{\mathrm{sym}}^\top \bw(t^*) = 0$. Therefore $S_{\mathrm{quad}}(r) = (1 - 2\theta)^2/[N\Var(\hat{\Lambda}_{\mathrm{sym}})/\sigma^2] = \frac{r^2(1 - r)^2}{4(5 r^2 + 2 r + 1)}$, whose derivative vanishes at $5 r^3 + 3 r^2 + r - 1 = 0$.
+
+For~\eqref{eq:Squad-global}, assume without loss of generality that $\theta \le \frac{1}{2}$ (via $G_2 \mapsto 2 - G_2$, sending $\theta \mapsto 1 - \theta$) and set $s := \frac{1 - 2\theta}{1 - \theta} \in [0, 1]$. The single feasible dominant variant $\bq = (\frac{1}{2}, 1, 0, \frac{1}{2})$ with $d = s \ge 0$ gives $\bw_0 = (\frac{s}{2}, \frac{s}{2}, \frac{s}{2}, \frac{s}{2}, 1 - 2\theta)^\top \in +\Kquad(\theta)$ and residual $\bv - \bw_0 = (-\frac{s}{2}, -\frac{s}{2}, -\frac{s}{2}, -\frac{s}{2}, 0)^\top$. The nine-cell checkerboard vector $\Delta_{g_1 g_2} := \frac{s}{8}(-1)^{g_1 + g_2}$ obeys $L(\theta)\bDelta = \bv - \bw_0$ for all $\theta \in [0, \frac{1}{2}]$. By Gauss--Markov minimum-norm duality, $(\bv - \bw_0)^\top \Sigma_W(\bp)^{-1}(\bv - \bw_0) = \min_{\mathbf{r} : L(\theta)\mathbf{r} = \bv - \bw_0} \sum_{g_1, g_2} P_{g_1 g_2}(\bp) r_{g_1 g_2}^2$, so for every $\bp \in \mathrm{int}(\Delta_3)$,
+\[
+  S_{\mathrm{quad}}(\bp) \;\le\; \sum_{g_1, g_2 \in \{0, 1, 2\}} P_{g_1 g_2}(\bp)\,\Delta_{g_1 g_2}^2 \;=\; \frac{s^2}{64}\sum_{g_1, g_2} P_{g_1 g_2}(\bp) \;=\; \frac{1}{64}\left(\frac{|1 - 2\theta|}{\max(\theta,\, 1 - \theta)}\right)^2 \;\le\; \frac{1}{64}.
+\]
+Let $\bp^{(n)} \in \mathrm{int}(\Delta_3)$ satisfy $S_{\mathrm{quad}}(\bp^{(n)}) \to 1/64$, pass to a subsequence converging to a given cluster point on which one fixed relabeling achieves the normalization $\theta \le \frac{1}{2}$, and put $u := p_{00} + p_{11}$. Two refinements of the checkerboard witness give interior bounds. First, every row of $L(\theta)$ sums to zero, so subtracting from $\bDelta$ its $P$-weighted mean $\frac{s}{8}(2u - 1)^2$ (under HWE, $(-1)^{G_1 + G_2}$ is the product of the two chromosome signs $(-1)^{b_1^{(m)} + b_2^{(m)}}$, each with mean $2u - 1$) leaves $L(\theta)\bDelta$ unchanged and yields $S_{\mathrm{quad}}(\bp) \le \frac{s^2}{64}[1 - (2u - 1)^4]$. Second, put $t := (p_{01} - p_{10})/8$ and use the variant $\bq = (\frac{1}{2} + t, 1, 0, \frac{1}{2} + t)$ with $d = s \ge 0$: it keeps $w_5 = s(1 - \theta) = 1 - 2\theta$ and moves the edge entries to $2s(\frac{1}{2} - t)^2$ ($W_1, W_3$) and $2s(\frac{1}{2} + t)^2$ ($W_2, W_4$). Adding $s(t - t^2)$ to $\bDelta$ on cells $01, 12$ and $s(-t - t^2)$ on cells $10, 21$ gives a residual with the required image. Since $P_{01} + P_{12} = 2u\,p_{01}$ and $P_{10} + P_{21} = 2u\,p_{10}$, its cost changes by $2us^2[(p_{01} + p_{10})(\frac{5}{4}t^2 + t^4) - 8t(\frac{t}{4} + 2t^3)] \le -us^2 t^2$, so $S_{\mathrm{quad}}(\bp) \le \frac{s^2}{64}[1 - u(p_{01} - p_{10})^2]$. Along $\bp^{(n)}$, these two bounds and $s \le 1$ force $s \to 1$ (so $\theta \to 0$), $u \to \frac{1}{2}$ and $p_{01} - p_{10} \to 0$; hence $p_{01}, p_{10} \to \frac{1}{4}$, and $\theta \to 0$ with $p_{01}p_{10} \to \frac{1}{16}$ forces $p_{00}p_{11} \to 0$. Every cluster point therefore has $\{p_{00}, p_{11}\} = \{\frac{1}{2}, 0\}$ and $p_{01} = p_{10} = \frac{1}{4}$, and undoing the normalization leaves exactly the four allele relabelings of $\bp^*$.
+
+The supremum is approached continuously from the interior. Take $\bp_\varepsilon := (\frac{1}{2} - \varepsilon, \frac{1}{4}, \frac{1}{4}, \varepsilon)$ ($\varepsilon \in (0, \frac{1}{8})$, $\theta_\varepsilon = 8\varepsilon + O(\varepsilon^2)$) and $\bu_\varepsilon := (-(1 + 4\sqrt{\varepsilon}), -(1 + 4\sqrt{\varepsilon}), -\frac{\theta_\varepsilon}{4}(1 + \sqrt{\varepsilon}), -\frac{\theta_\varepsilon}{4}(1 + \sqrt{\varepsilon}), 1)^\top$. From $\ell_2 \le e_1 + e_2$, $\ell_1 \le \frac{1}{2}(e_1 + e_2 + e_3 + e_4)$, and Cauchy--Schwarz, $\frac{\theta_\varepsilon}{2}\ell_1^2 \le \frac{\theta_\varepsilon}{4}(1 + \varepsilon^{-1/2})(e_1^2 + e_2^2) + \frac{\theta_\varepsilon}{4}(1 + \sqrt{\varepsilon})(e_3^2 + e_4^2)$, so $\bu_\varepsilon^\top\bw \le 0$ on $+\Kquad(\theta_\varepsilon)$ for small $\varepsilon$. In $\Lambda_\varepsilon = \bu_\varepsilon^\top\bW(\theta_\varepsilon)$, the $\mu_{22}$ coefficient is $\frac{\theta_\varepsilon\sqrt{\varepsilon}}{2} = O(\varepsilon^{3/2})$ (variance $O(\varepsilon^3)/\varepsilon^2 = O(\varepsilon) \to 0$) and the $\mu_{12}, \mu_{21}$ coefficients are $O(\varepsilon)$ (variance $O(\varepsilon^2)/\varepsilon = O(\varepsilon) \to 0$), yielding $N\Var(\hat{\Lambda}_\varepsilon)/\sigma^2 = 64 + O(\sqrt{\varepsilon})$. Conic duality gives $S_{\mathrm{quad}}^+(\bp_\varepsilon) \ge (\bu_\varepsilon^\top\bv_\varepsilon)^2 / [N\Var(\hat{\Lambda}_\varepsilon)/\sigma^2] = (1 - O(\varepsilon))^2/(64 + O(\sqrt{\varepsilon})) \to 1/64$. On $-\Kquad(\theta_\varepsilon)$, $v_5 = 1 - 2\theta_\varepsilon > 0$ and $w_5 \le 0$, giving $S_{\mathrm{quad}}^-(\bp_\varepsilon) \ge S_{W_5}(\bp_\varepsilon) \to \frac{1}{32} > \frac{1}{64}$, so $\lim_{\varepsilon \downarrow 0} S_{\mathrm{quad}}(\bp_\varepsilon) = \frac{1}{64}$.
+
+For~(4), at $f_1 = f_2 = 1/2$ and $D = 0$, the genotype frequencies are $P_{11} = \frac{1}{4}$ and $P_{00} = P_{02} = P_{20} = P_{22} = \frac{1}{16}$. With Gaussian noise $\Var(s_g^2) = 2\sigma^4/(n_g - 1)$, $N\Var(\dVarhat)/\sigma^4 \to 2/P_{11} + 4\cdot\frac{1}{16}\cdot 2/P_{00} = 16$, giving non-centrality $N(\Delta\Var/\sigma^2)^2/16 = N(\IAA/\sigma)^4/4096$. Pooling the eight non-$(1, 1)$ cells ($P_{\text{non-}11} = \frac{3}{4}$) reduces the asymptotic variance factor to $2/(\frac{1}{4}) + 2/(\frac{3}{4}) = \frac{32}{3}$, raising non-centrality to $3 N(\Delta\Var/\sigma^2)^2/32 = 3 N(\IAA/\sigma)^4/8192$.
+\end{proof}
+
+\subsection{Multi-Ancestry LD-Phase Complementarity}\label{subsec:thm6}
+
+\begin{customthm}[Multi-ancestry LD-phase complementarity]{6}\label{thm:multianc}
+Consider $M \ge 2$ ancestries $a \in \{1, \dots, M\}$ with distinct two-locus haplotype laws $\bp^{(a)}$ sharing a conserved pure diploid additive-by-additive interaction $\beta_{AA} G_1 G_2$ ($\delta_1 = \delta_2 = \beta_{AD} = \beta_{DA} = \beta_{DD} = 0$ in each ancestry).
+\begin{enumerate}
+\item Even when ancestry $1$ sits at the mean-blind point ($D_1 = 0 \iff \theta_1 = 1/2$), any ancestry $a$ with $D_a \neq 0$ restores unphased linear identifiability $\beta_{AA} = W_5^{(a)}(\theta_a)/(1 - 2\theta_a)$, giving additive multi-ancestry Pitman non-centrality $N_{\mathrm{tot}}\sum_{a=1}^M w_a S_{W_5}(\bp^{(a)}) > 0$ (and $N_{\mathrm{tot}}\sum_{a=1}^M w_a S_{\mathrm{quad}}(\bp^{(a)}) > 0$ under ancestry-specific dominance cones).
+\item Whenever $D_a \neq 0$ and $D_b \neq 0$, a conserved pure diploid $G_1 G_2$ interaction obeys $W_5^{(a)}(\theta_a)/(1 - 2\theta_a) = W_5^{(b)}(\theta_b)/(1 - 2\theta_b) = \beta_{AA}$, whereas ancestry-specific untagged additive architectures yield $W_5^{(a)}(\theta_a) = W_5^{(b)}(\theta_b) = 0$ in both populations.
+\end{enumerate}
+\end{customthm}
+
+\begin{proof}
+Both parts follow directly by applying Theorem~\ref{thm:decomp}(2) and Theorem~\ref{thm:pitman} independently within each ancestry $a \in \{1, \dots, M\}$ and summing the non-centralities of independent cohorts.
+\end{proof}
+
+\section{Large-Scale Finite-Sample Validation (\texorpdfstring{$547{,}305$}{547,305} Diploid Cohorts)}\label{sec:sim}
+
+We ran a Monte Carlo study of $570{,}000$ double-precision moment-matched diploid cohorts across sample sizes $N = 358$ to $N = 100{,}000$ to check Theorems~\ref{thm:subspace}--\ref{thm:pitman} in finite samples. Filtering on $\min_g n_g \ge 5$ retained $547{,}305$ cohorts ($96.02\%$). Parameter grids and cell denominators are listed in Appendix~\ref{app:sim}; key operating characteristics are summarized in Table~\ref{tab:mc} and Figure~\ref{fig:pitman}(a).
+
+\begin{table}[!tbp]
+\centering
+\caption{Double-precision moment-matched Monte Carlo validation across $547{,}305$ retained ($570{,}000$ drawn) diploid cohorts ($N = 358$ to $100{,}000$, $\sigma^2 = 1.0$, equal $\MAF_1 = \MAF_2 = 0.5$). Under known $\theta$ or local dominance $d_k = O(N^{-1/2})$, $\Tquad^2 \preceq \chi_5^2$; under fixed non-local dominance ($d_U = 1.2$) with plug-in $\hat{\theta}_{\EM}$, cone-boundary estimation adds minor variance inflation (Appendix~\ref{app:methods}), evaluated directly below.}
+\label{tab:mc}
+\setlength{\tabcolsep}{3pt}
+{\scriptsize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.12\textwidth} @{}}
+\toprule
+\textbf{Regime} & \textbf{Sample Size $N$ (Ret./Drawn)} & \textbf{Naive $|Z_{\IAA}|$ ($>3$ / $>5$)} & \textbf{Unphased $|Z_{W_5}|$ ($>3$ / $>5$)} & \textbf{$3\times 3$ Gram Cone $\Tquad$ ($>3$ / $>5$)} & \textbf{$Z_{\dVar} > 3$} \\
+\midrule
+Untagged additive null ($D \in \{0, 0.05, 0.10, 0.15\}$) &
+$358$--$100{,}000$ ($228{,}611/240{,}000$) &
+up to $100.0\%$ &
+$\mathbf{0.2\%\text{--}0.4\%}$ / $\mathbf{0.00\%}$ &
+--- \emph{($0.0\%$ real, \S\ref{subsec:negctrl})} &
+--- \\
+\addlinespace[3pt]
+Untagged dominant null ($d_U = 1.2$, $D \in [0, 0.15]$) &
+$2{,}000$--$100{,}000$ ($80{,}000/80{,}000$) &
+up to $100.0\%$ &
+$100.0\%$ / $100.0\%$ ($D>0$) &
+$\mathbf{0.36\%\text{--}1.00\%}$ / $\mathbf{0.00\%}$ &
+--- \\
+\addlinespace[3pt]
+Mean-blind zone ($D = 0$: diploid $G_1 G_2$ vs.\ phantom) &
+$358 \to 2\mathrm{k} \to 5\mathrm{k} \to 20\mathrm{k}$ ($100\%$ ret.) &
+$100.0\%$ &
+$0.0\%$ power ($0.2\%$--$0.4\%$ FP) &
+$0.0\%$ power &
+$\mathbf{1.5\% \to 29.9\%}$ $\mathbf{\to 83.9\%}$ $\mathbf{\to 100\%}$ \\
+\addlinespace[3pt]
+Wright inbreeding $\FIS \in [-0.15, +0.60]$ &
+$5{,}000$ ($49{,}996/50{,}000$) &
+$92.0\%$--$100.0\%$ ($>5$) &
+$\mathbf{0.20\%\text{--}0.35\%}$ / $\mathbf{0.00\%}$ &
+--- &
+--- \\
+\addlinespace[3pt]
+Diploid $G_1 G_2$ LD sweep ($\beta_{AA} = 0.45$) &
+$10{,}000$ ($39{,}996/40{,}000$) &
+$100.0\%$ &
+Monotone: med $0.67 \to 20.49$ ($r^2=0 \to 0.71$) &
+\textbf{Interior peak $r^2 \approx 0.13$:} med $0.81 \to \mathbf{3.55}$ ($70.9\% > 3$) $\to 1.62$ ($9.6\% > 3$) &
+--- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three finite-sample confirmations stand out:
+\begin{enumerate}
+\item \emph{Delta-method calibration and dominance control up to $N = 100{,}000$.} Including the orthogonal term $\frac{1}{4}\IAA^2\Var(\hat{\theta}_{\EM})$ from Theorem~\ref{thm:delta} keeps nominal two-sided normal calibration ($0.2\%$--$0.4\%$ at $|Z_{W_5}| > 3$, $0.00\%$ at $> 5$) across $228{,}611$ retained additive-null cohorts up to $N = 100{,}000$. Under untagged dominance ($d_U = 1.2$, $80{,}000/80{,}000$ retained for $N \ge 2{,}000$), additive-only $W_5(\theta)$ rejects $100.0\%$ of cohorts whenever $D > 0$, whereas plug-in $\Tquad$ records $0.36\%$--$1.00\%$ at $\Tquad > 3$ ($0.50\%$ at $N = 100{,}000$) and $0.00\%$ at $\Tquad > 5$ in every cell with $N \ge 2{,}000$.
+\item \emph{Wright inbreeding stationary convergence.} Across $\FIS \in \{-0.15, 0.00, +0.20, +0.40, +0.60\}$ ($N = 5{,}000$, $50{,}000$ cohorts), standard unphased HWE-EM yields $0.20\%$--$0.35\%$ false positives at $|Z_{W_5}| > 3$ and $0.00\%$ at $> 5$, compared with $92.0\%$--$100.0\%$ naive $|Z_{\IAA}| > 5$. Although the HWE observed Fisher information $I_{\mathrm{obs}}$ is technically misspecified when $\FIS \neq 0$, it remains well-calibrated across this entire range while confirming~\eqref{eq:em-fixed}.
+\item \emph{Exact equal-MAF cubic interior peak.} In the $N = 10{,}000$ fine LD sweep ($\beta_{AA} = 0.45$, Figure~\ref{fig:pitman}(a)), additive-only $|Z_{W_5}|$ grows monotonically with $r^2$ (median $0.67$ at $r^2 = 0$ to $20.49$ at $r^2 = 0.706$, matching $\sqrt{N}\beta_{AA}\sqrt{S_{W_5}} = 20.5$). Dominance-immune $\Tquad$ peaks right at the Theorem~\ref{thm:pitman}(2) cubic root $r^{2*} = 0.1321$ (median $3.55$, $70.9\% > 3$ at $r^2 = 0.130$, matching $\sqrt{\mathrm{NCP}} = 3.37$) before falling to median $1.62$ ($9.6\% > 3$) at $r^2 = 0.706$.
+\end{enumerate}
+
+\section{Multi-Ancestry Human LD-Phase Geometry (\texorpdfstring{$1000$}{1000} Genomes Phase 3)}\label{sec:1000g}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/fig2_pitman_ld.pdf}
+\caption{Quantitative Pitman efficiency and multi-ancestry human LD-phase geometry. \textbf{(a)}~Theorem~\ref{thm:pitman} Pitman non-centrality curves along the equal-MAF four-haplotype slice overlaid with empirical Monte Carlo points ($40{,}000$ cohorts, $N = 10{,}000$, $\beta_{AA} = 0.45$): additive-only $S_{W_5}(r^2)$ rises monotonically to $1/4$, whereas dominance-immune $S_{\mathrm{quad}}(r^2)$ peaks at $r^{2*} = 0.1321$, sitting $2.79\times$ below the global $1/64$ supremum, approached at the point $\bp^* = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4}, 0)$ of the three-haplotype minor-allele repulsion face ($r^{2*} = 1/9$). \textbf{(b)}~$1000$ Genomes Phase 3 chromosome~22 ($N = 2{,}504$, $8{,}068$ SNPs): distance decay of EUR phase imbalance and Theorem~\ref{thm:multianc} cross-ancestry rescue of mean-blind pairs ($54.8\%$ EUR-blind and $72.2\%$ AFR-blind rescued at $0$--$10\text{ kb}$).}
+\label{fig:pitman}
+\end{figure}
+
+To measure these quantities on real human haplotypes, we audited $1000$ Genomes Phase 3 chromosome~22 across all $N = 2{,}504$ phased individuals ($\mathrm{EUR} = 503$, $\mathrm{AFR} = 661$, $\mathrm{EAS} = 504$, $\mathrm{SAS} = 489$, $\mathrm{AMR} = 347$; subpopulations $\mathrm{CEU} = 99$, $\mathrm{YRI} = 108$, $\mathrm{CHB} = 103$). Taking every $10$th biallelic SNP with pooled \texttt{INFO/AF} $\in [0.08, 0.92]$ plus six named flagship coordinates gave $8{,}068$ SNPs. Requiring ancestry-specific $\MAF \ge 0.05$, we sampled $4{,}000$ stratified cis-SNP pairs per distance bin (Theorems~\ref{thm:subspace}, \ref{thm:decomp}, \ref{thm:pitman}, and~\ref{thm:multianc}; Figure~\ref{fig:pitman}(b)):
+\begin{enumerate}
+\item \emph{Distance decay and three-haplotype coalescent pairs.} Strong phase imbalance ($|1 - 2\theta| \ge 0.30$) dominates at $0$--$10\text{ kb}$ ($91.7\%$ EUR, $84.4\%$ AFR, $91.5\%$ EAS; blind zone $|1 - 2\theta| < 0.10$: $2.6\%$ EUR). It moderates at $10$--$50\text{ kb}$ ($73.9\%$ EUR, $58.4\%$ AFR, $73.1\%$ EAS) and falls to $6.0\%$ EUR, $4.7\%$ AFR, and $6.4\%$ EAS at $250\text{ kb}$--$1\text{ Mb}$, where $59.5\%$ of EUR pairs lie in the blind zone. Boundary-depleted pairs ($|1 - 2\theta| = 1$) make up $35.4\%$ ($1{,}155/3{,}265$) of $0$--$10\text{ kb}$ EUR pairs ($21.7\%$ AFR, $33.5\%$ EAS). These split into $30.9\%$ ($1{,}008/3{,}265$) exact three-haplotype pairs ($|D'| = 1$, $r^2 < 1$) plus $4.5\%$ ($147/3{,}265$) two-haplotype pairs ($r^2 = 1$, $S_{\mathrm{quad}} = 0$). Each three-haplotype pair lies on a three-haplotype boundary face that contains one allele relabeling of the unique limiting maximizer $\bp^* = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4}, 0)$ of Theorem~\ref{thm:pitman}(3), whose supremum $S_{\mathrm{quad}}^* = 1/64$ is $2.79\times$ the equal-MAF four-haplotype peak. Lying on such a face does not by itself bring $S_{\mathrm{quad}}$ near $1/64$: for example, $S_{\mathrm{quad}} \le P_{11}(1 - 2\theta)^2$, which tends to $1/200$ as $\bp \to (0.9, 0.05, 0.05, 0)$ from the interior. Interior nine-cell EUR pairs meeting $|1 - 2\theta| \ge 0.30$ and observed $\min_g n_g \ge 5$ ($N = 503$) peak at $10$--$50\text{ kb}$ ($4.5\%$ EUR; $8.8\%$ under a theoretical floor $\min_g P_g \ge 0.005$).
+\item \emph{Cross-ancestry rescue, HWE-EM fidelity, and Wright $\FIS$.} Among $0$--$10\text{ kb}$ EUR-blind pairs ($|1 - 2\theta_{\mathrm{EUR}}| < 0.10$), $54.8\%$ ($53.6\%$ in the shared three-ancestry pool) reach $|1 - 2\theta_{\mathrm{pop}}| \ge 0.25$ in AFR or EAS, while $72.2\%$ of AFR-blind pairs are rescued in EUR or EAS. At $10$--$50\text{ kb}$, rescue rates remain $43.5\%$ ($51.2\%$ shared) for EUR $\to$ AFR $\cup$ EAS and $67.6\%$ for AFR $\to$ EUR $\cup$ EAS. Across $10$--$50\text{ kb}$, unphased HWE-EM closely tracks phased $\theta$ (EUR $r = 0.9915$, $\mathrm{MedAE} = 0.0115$; AFR $r = 0.9870$, $\mathrm{MedAE} = 0.0165$; EAS $r = 0.9922$, $\mathrm{MedAE} = 0.0094$). Pooled super-populations exhibit positive Wahlund $\FIS$ (EUR $+0.0092$, AFR $+0.0095$, EAS $+0.0115$), whereas homogeneous subpopulations sit near zero (CEU $+0.0035$, YRI $-0.0068$, CHB $-0.0008$).
+\item \emph{Five-ancestry flagship profiles.} At \emph{SYNGR1} (\texttt{22:39,665,395} $\times$ \texttt{39,743,580}), phase imbalance jumps $4.6\times$ from weak EUR/AFR ($0.145$ [$\min_g n_g = 18$] / $0.113$, opposite LD sign $D = -0.0059$ in AFR) to strong EAS ($0.6637$, phased $\theta = 0.8319$, EM $\hat{\theta} = 0.8354$) and AMR ($0.3561$, $\min_g n_g = 4$). Because EAS and AFR tables are sparse ($\min_g n_g = 1$ in $N = 504/661$), full nine-cell inference there would require larger non-EUR cohorts. At \emph{APOBEC3A} (\texttt{22:39,345,966} $\times$ \texttt{39,374,136}), phase imbalance rises $98\times$ from near-blind AMR ($0.0049$, $D = -0.0005$, $\min_g n_g = 10$) to well-populated EUR ($0.4807$, phased $\theta = 0.7403$, EM $\hat{\theta} = 0.7275$, $\min_g n_g = 12$) and SAS ($0.2549$, $\min_g n_g = 20$).
+\end{enumerate}
+
+\section{Genome-Wide Human Transcriptome Audit (Geuvadis EUR) and APOBEC3A/APOBEC3B Case Study}\label{sec:geuvadis}
+
+\subsection{Real-Human-Genome Negative Controls and Wahlund Sensitivity}\label{subsec:negctrl}
+
+In ancestry-stratified European lymphoblastoid cell lines from Geuvadis~\cite{Lappalainen2013} matched to $1000$ Genomes Phase 3 ($N = 358$ unrelated EUR individuals; full QC and covariate details in Appendix~\ref{app:human}), we first ran negative controls directly on $83$ real chromosome~22 cis-LD triplets ($\min_g n_g \ge 10$, $|D| \ge 0.05$):
+\begin{itemize}
+\item \emph{Untagged additive $K = 1$:} Naive $|Z_{\IAA}| > 3$: $50.6\%$ ($> 5$: $20.5\%$) $\to$ unphased $|Z_{W_5}| > 3$: $0.0\%$ ($> 5$: $0.0\%$); $\Tquad > 3$: $0.0\%$.
+\item \emph{Untagged additive $K = 3$:} Naive $|Z_{\IAA}| > 3$: $41.0\%$ ($> 5$: $13.3\%$) $\to$ unphased $|Z_{W_5}| > 3$: $0.0\%$ ($> 5$: $0.0\%$); $\Tquad > 3$: $0.0\%$.
+\item \emph{Untagged dominant $K = 1$:} Naive $|Z_{\IAA}| > 3$: $34.9\%$, additive-only $|Z_{W_5}| > 3$: $25.3\%$ ($> 5$: $18.1\%$) $\to$ Theorem~\ref{thm:cone} $\Tquad > 3$: $0.0\%$ ($> 5$: $0.0\%$).
+\item \emph{True diploid $G_1 G_2$ power ($N = 358$):} Unphased $|Z_{W_5}| > 3$: $98.8\%$ ($> 5$: $69.9\%$).
+\item \emph{Real-human Wahlund control ($n = 220$ chr22 pairs):} Pooling EUR $+$ YRI ($N = 445$) inflated unphased $|Z_{W_5}| > 3$ false positives $5\times$ to $2.27\%$, dropping back to $0.45\%$ under strict EUR-only stratification (confirming Theorem~\ref{thm:inbreeding}(2)).
+\end{itemize}
+
+\subsection{All-22-Autosome Human Cis-Epistasis Audit, Phased X-Ray, and Distance Stratification}\label{subsec:all22}
+
+In Geuvadis Europeans across all $22$ autosomes ($N = 358$, $4{,}373{,}280$ QC SNPs, $22{,}721$ expressed genes), requiring $\min_g n_g \ge 8$ and $|D_{\EM}| \ge 0.03$ left $86{,}964$ cis-LD pairs. Naive scanning flags $866$ hits at $|Z_{\IAA}| \ge 3.5$ in $380$ genes ($447$ pairs in $204$ genes at $|Z_{\IAA}| \ge 4.0$; $116$ pairs in $60$ genes at $|Z_{\IAA}| \ge 5.0$). Nearly all of them remain compatible with $\Ladd(\theta)$ and $\Kquad(\theta)$, and phased contrasts, variance contrasts, and single-SNP WGS conditioning all agree with untagged additive or cis-haplotype effects (Tables~\ref{tab:geuvadis} and~\ref{tab:dist}; Figure~\ref{fig:geuvadis}(a)).
+
+\begin{table}[!tbp]
+\centering
+\caption{Genome-wide cis-epistasis audit across all $22$ autosomes in Geuvadis Europeans ($N = 358$, $4{,}373{,}280$ SNPs, $22{,}721$ genes, $86{,}964$ cis-LD pairs).}
+\label{tab:geuvadis}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Naive Filter ($\min n_g, |D|$)} & \textbf{Pairs (Genes)} & \textbf{$|Z_{W_5}|<3$ ($<2$)} & \textbf{$\Tquad\ge 3$ ($\ge 4$)} & \textbf{Phased $r$ (Sign)} & \textbf{$\dVarhat>0$ (Med vs.\ Thm.~\ref{thm:variance})} & \textbf{1-SNP Drop} \\
+\midrule
+$|Z_{\IAA}| \ge 3.5$ ($\ge 8, \ge 0.03$) & $866$ ($380$) & $\mathbf{99.2\%}$ ($94.7\%$) & $1$ ($\mathbf{0}$) & $0.841$ ($91.6\%$) & $\mathbf{78.6\%}$ ($+0.143$ vs.\ $+0.136$) & $\mathbf{78.7\%}$ \\
+$|Z_{\IAA}| \ge 4.0$ ($\ge 8, \ge 0.03$) & $447$ ($204$) & $\mathbf{99.6\%}$ ($95.7\%$) & $\mathbf{0}$ ($\mathbf{0}$) & $0.887$ ($95.1\%$) & $\mathbf{84.8\%}$ ($+0.174$ vs.\ $+0.159$) & $\mathbf{78.7\%}$ \\
+$|Z_{\IAA}| \ge 4.5$ ($\ge 8, \ge 0.03$) & $223$ ($108$) & $\mathbf{99.1\%}$ ($95.1\%$) & $\mathbf{0}$ ($\mathbf{0}$) & $0.918$ ($97.3\%$) & $\mathbf{89.7\%}$ ($+0.194$ vs.\ $+0.179$) & $\mathbf{82.1\%}$ \\
+$|Z_{\IAA}| \ge 5.0$ ($\ge 8, \ge 0.03$) & $116$ ($60$) & $\mathbf{99.1\%}$ ($95.7\%$) & $\mathbf{0}$ ($\mathbf{0}$) & $\mathbf{0.944}$ ($\mathbf{100.0\%}$) & $\mathbf{94.0\%}$ ($+0.224$ vs.\ $+0.198$) & $\mathbf{83.5\%}$ \\
+$|Z_{\IAA}| \ge 5.0$ ($\ge 10, \ge 0.05$) & $23$ ($20$) & $\mathbf{100.0\%}$ ($95.7\%$) & $\mathbf{0}$ ($\mathbf{0}$) & $\mathbf{0.968}$ ($\mathbf{100.0\%}$) & $\mathbf{91.3\%}$ & $\mathbf{84.1\%}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/fig3_geuvadis_apobec.pdf}
+\caption{Empirical human validation in Geuvadis EUR ($N = 358$). \textbf{(a)}~Phased double-heterozygote contrast $\dph$ versus disjoint homozygote corner contrast $\IAA/2$ across all $866$ genome-wide naive hits ($|Z_{\IAA}| \ge 3.5$), stratified by inter-SNP distance: hits track the Theorem~\ref{thm:variance} line $\dph = \IAA/2$ with monotonic distance-dependent slope attenuation consistent with switch error, while $0/86{,}964$ pairs reach $\Tquad \ge 4.0$. \textbf{(b)}~Post-hoc \emph{APOBEC3A}/\emph{APOBEC3B} $30.88\text{ kb}$ germline-deletion dropout case study: additive-only $Z_{W_5} = +5.04\sigma$ flags a false alarm driven by $W_4 = +2.67$, whereas $\Tquad = 0.83$ and $|\widetilde{Z}_{W_5}| = 0.14$ remain calm even before conditioning on the single additive \texttt{<CN0>} deletion.}
+\label{fig:geuvadis}
+\end{figure}
+
+Four points summarize the genome-wide Geuvadis audit:
+\begin{enumerate}
+\item \emph{Genome-wide non-rejection and joint 5-df audit.} Keeping one top naive pair per gene at $|Z_{\IAA}| \ge 4.0$ ($204$ genes), all $204/204$ ($100.0\%$) satisfy $|Z_{W_5}| < 3$ ($97.5\% < 2$), $96.6\%$ satisfy $Z_{\chi_5^2} < 3$ ($0/204 \ge 5.0$), and $0/204$ reach $\Tquad \ge 3$. Phased correlation is $r = 0.849$ ($91.2\%$ same sign), and $\dVarhat(1, 1) > 0$ in $88.2\%$ of genes with median $+0.182$ (versus $+0.164$ from Theorem~\ref{thm:variance}). Across all $866$ naive pairs ($|Z_{\IAA}| \ge 3.5$), $97.5\%$ have $Z_{\chi_5^2} < 3.0$ ($0/866 \ge 5.0$; $0/116 \ge 4.0$ at $|Z_{\IAA}| \ge 5.0$).
+
+Across all $86{,}964$ marginal-screened pairs (reported descriptively, not as a fixed-family Bonferroni test over all $\binom{4.37\mathrm{M}}{2}$ genomic pairs), the $Z_{\chi_5^2} \ge 2.5$ screen computes $\Tquad$ whenever $\Tquad \ge 3.82$, leaving only $(3.79, 3.82)$ unevaluated if $|Z_{W_5}| < 2.5$. Eight pairs exceed $Z_{\chi_5^2} \ge 5.00$ (fixed-family two-sided normal cutoff at $\alpha = 0.05/86{,}964$ is $5.00$; $\chi_5^2$ cutoff is $\Tquad > 6.09$); all eight give $\Tquad \in [0.17, 2.50]$. The largest value observed across the genome is $\Tquad = 3.79$ (\texttt{ENSG00000188428.12}, chr6), with $0/86{,}964$ pairs reaching $\Tquad \ge 4.0$. Because the $16\times$ Pitman penalty of Theorem~\ref{thm:pitman} limits $\Tquad$ power at $N = 358$, these counts are descriptive and do not rule out weak interactions below cohort power.
+\item \emph{Single-SNP WGS verification of Theorem~\ref{thm:subspace}(2).} Conditioning naive pairs on one untagged $1000$ Genomes cis-SNP cuts median $|Z_{\IAA}|$ by $78.7\%$--$84.1\%$ across thresholds. Five flagship loci from the primary PC10 scan show the drop directly. At \texttt{ENSG00000198468.2} (chr1), naive $Z_{\IAA} = -9.21$ falls to $Z_{W_5} = -1.06$ and $\Tquad = 0.00$, while phased $Z_{\mathrm{phase}} = -8.04$ (ratio $0.999$) and $\dVarhat = +0.681$; conditioning on \texttt{1:213051521:A:G} moves $Z_{\IAA}$ to $-0.79$. At \texttt{ENSG00000231581.1} (chr1), $Z_{\IAA} = -8.84$ gives $Z_{W_5} = -1.97$, $\Tquad = 0.79$, and $Z_{\mathrm{phase}} = -4.91$ (ratio $1.115$). Conditioning on \texttt{1:54669984:A:G} sends $Z_{\IAA}$ to $+0.001$ (a $99.99\%$ drop). At \texttt{ENSG00000165171.6} (chr7), $Z_{\IAA} = -6.67$ gives $Z_{W_5} = +1.54$, $\Tquad = 0.00$, and $Z_{\mathrm{phase}} = -7.39$ (ratio $1.046$), and \texttt{7:73255252:T:A} cuts $Z_{\IAA}$ to $+0.06$ ($99.1\%$ drop). At \texttt{ENSG00000166435.10} (chr11), $Z_{\IAA} = -6.08$ gives $Z_{W_5} = +1.40$, $\Tquad = 0.00$, and $Z_{\mathrm{phase}} = -6.21$ (ratio $1.136$), while \texttt{11:74626366:G:A} lowers $Z_{\IAA}$ to $-0.01$ ($99.8\%$ drop). At \emph{SYNGR1} (\texttt{ENSG00000100321.10}, chr22), pair \texttt{22:39,665,395} $\times$ \texttt{39,743,580} has $Z_{\IAA} = +5.59$, $Z_{W_5} = +0.59$, $\Tquad = 0.00$, and $Z_{\mathrm{phase}} = +4.07$ (ratio $1.010$), with \texttt{22:39675770:C:A} cutting $Z_{\IAA}$ to $+0.73$ ($86.9\%$ drop). The top PC10 \emph{SYNGR1} pair \texttt{22:39,673,013} $\times$ \texttt{39,743,580} gives $Z_{\IAA} = +5.95$, $Z_{W_5} = +0.44$, $\Tquad = 0.00$, and $Z_{\mathrm{phase}} = +3.36$ (ratio $0.755$).
+\item \emph{Strictly leak-free split-half cross-validation.} Full-sample QC, PCA, or marginal ranking can leak Split~B into pair selection. We ran a Split-A-only cross-validation on six complete autosomes (chr17--22, $4{,}217$ Split-A genes, $573{,}185$ Split-A QC SNPs, $N_A = N_B = 179$; Appendix~\ref{app:human}). Split~A produced $1{,}156$ naive hits ($|Z_{\IAA, A}| \ge 3.0$). Of those, $578$ passed Split-B count cutoffs ($\min_g n_{g, B} \ge 3$, $n_{\mathrm{cis}, B} \ge 2$, $n_{\mathrm{trans}, B} \ge 2$). The remaining $578$ failed solely on $\min_g n_{g, B} < 3$, with $0$ phase-count or constant-expression exclusions (the exact $578/578$ split is coincidental and verified row-by-row). On all $578$ untouched Split-B tests, $Z_{W_5, B}$ tracked Gaussian calibration: $|Z_{W_5, B}| < 2$ in $94.6\%$ ($547/578$, nominal $95.45\%$) and $|Z_{W_5, B}| < 3$ in $99.8\%$ ($577/578$, nominal $99.73\%$). Held-out phased contrasts correlated positively with corner contrasts (descriptive $r = 0.2572$; we report no independent-row $p$-value because pairs share donors, genes, and SNPs). Same-sign agreement was $58.8\%$, with raw slope $0.2314$, EIV slope $0.6939$, and $\Delta\widehat{\mathrm{Var}}_{\theta, B}(1, 1) > 0$ on $52.9\%$ of unscreened pairs at $N_B = 179$. Among replicated Split-B pairs (same sign and $|Z_{\IAA, B}| \ge 2.0$, $n = 66$), descriptive phased correlation rose to $r = 0.6485$ ($80.3\%$ same sign, raw slope $0.3568$, EIV slope $0.4003$, median ratio $0.322$), with $95.5\%$ at $|Z_{W_5, B}| < 2$ and $100.0\%$ ($66/66$) at $< 3$. (An exploratory all-22-autosome split sharing full-sample SNP screening gave $n = 1{,}263$ pairs, raw slope $0.579$, $r = 0.56$, and EIV slope $1.0191$, sensitive to $\sum \widehat{\mathrm{SE}}^2$.)
+\item \emph{Distance decay of phased slopes vs.\ stability of unphased $\dVar$.} Stratifying all $866$ naive hits by inter-SNP distance (Table~\ref{tab:dist}) reveals a steady drop in phased EIV slope from $0.834$ ($< 25\text{ kb}$) to $0.712$ ($25$--$100\text{ kb}$) to $0.624$ ($> 100\text{ kb}$)---consistent with increasing \texttt{SHAPEIT2} phasing switch error under Theorem~\ref{thm:variance}(3) alongside EIV and LD variation---whereas unphased $\dVarhat(1, 1) > 0$, which never uses phase labels, shows no distance decay ($83.3\%$, $77.2\%$, $77.5\%$).
+\end{enumerate}
+
+\begin{table}[!tbp]
+\centering
+\caption{Physical-distance stratification of phased cis--trans slope versus unphased $\dVarhat(1, 1)$ across all $866$ Geuvadis EUR naive cis-epistasis hits ($|Z_{\IAA}| \ge 3.5$).}
+\label{tab:dist}
+\setlength{\tabcolsep}{4pt}
+{\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Cis Distance} & \textbf{$n$ Pairs} & \textbf{Phased $r(\dph, \IAA/2)$} & \textbf{Med.\ $\dph/(\IAA/2)$} & \textbf{Phased EIV Slope} & \textbf{Unphased $\dVarhat(1, 1) > 0$} \\
+\midrule
+$< 25\text{ kb}$ & $186$ & $0.8925$ & $0.782$ & $\mathbf{0.834}$ & $\mathbf{83.3\%}$ \\
+$25$--$100\text{ kb}$ & $316$ & $0.8563$ & $0.680$ & $\mathbf{0.712}$ & $\mathbf{77.2\%}$ \\
+$> 100\text{ kb}$ & $364$ & $0.7952$ & $0.639$ & $\mathbf{0.624}$ & $\mathbf{77.5\%}$ \emph{(no decay)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Post-Hoc Case Study: Hemizygous Deletion Dropout at APOBEC3A/APOBEC3B}\label{subsec:apobec}
+
+For \emph{APOBEC3A} (\texttt{ENSG00000128383.8}, chr22, pair \texttt{22:39,345,966:G:C} $\times$ \texttt{22:39,374,136:C:T}), additive-only $Z_{W_5}$ crossed $4.5\sigma$ on all three expression scales. In the primary PC10 scan, $Z_{W_5} = +5.01$, $\widetilde{Z}_{W_5} = +0.03$, and $\Tquad = 1.06$. In the SV-conditioning audit, $Z_{W_5} = +5.04$ (INT), $+4.59$ ($\log_2(\mathrm{RPKM}+0.1)$), and $+4.68$ (linear RPKM), with $\hat{\bW} = (+0.127, +0.256, +0.485, +2.666, +0.848)$, $\widetilde{Z}_{W_5} = -0.14$, and $\Tquad = 0.83$. The independent PC5 verification gave $Z_{W_5} = +5.26$ (scan) and $+5.10$ (SV audit) on INT, $+4.72$ ($\log_2(\mathrm{RPKM}+0.01)$), and $+4.90$ (linear), with $\widetilde{Z}_{W_5} = -0.24$ to $+0.22$ and $\Tquad = 1.13$--$1.40$ (Figure~\ref{fig:geuvadis}(b)).
+
+Neither $\widetilde{W}_5$ nor $\Tquad$ rejected on any scale. Because $2\hat{W}_5 = 1.696$ exceeds the noiseless triangle RHS ($1.109$), $\Tquad = 0.83$--$1.13$ reflects consistency with $\Kquad(\hat{\theta})$ within sampling error rather than exact noiseless membership.
+
+In the $1000$ Genomes Phase 3 structural-variant callset, Tag SNP~2 (\texttt{22:39,374,136}) falls inside the common $30.88\text{ kb}$ \emph{APOBEC3A}/\emph{APOBEC3B} germline deletion (\texttt{chr22:39,357,694--39,388,574 <CN0>}, \texttt{SVTYPE=DEL}; EUR frequency $7.82\%$, counts $305/50/3$ in Geuvadis EUR; EAS frequency $33.04\%$~\cite{Kidd2007,NikZainal2014}). This deletion is the strongest eQTL within $\pm 50\text{ kb}$ ($R^2 = 25.5\%$ of \emph{APOBEC3A} expression) and acts additively ($\mu(0) = +0.205$, $\mu(1) = -1.112$, $\mu(2) = -2.323$, dominance $Z_{\mathrm{dom}} = -0.38$). Deletion haplotypes occur almost solely with haplotype allele $b_1 = 1$ ($\Prob(\mathrm{DEL}\mid 00) = 0.000$, $\Prob(\mathrm{DEL}\mid 01) = 0.007$, $\Prob(\mathrm{DEL}\mid 10) = 0.291$, $\Prob(\mathrm{DEL}\mid 11) = 0.221$). Because heterozygous deletion carriers experience hemizygous null-allele dropout at internal Tag SNP~2 and are called homozygous $G_2 \in \{0, 2\}$ instead of $G_2 = 1$, genotype cell $(G_1 = 2, G_2 = 1)$ loses low-expressing carriers, which violates Model~\eqref{eq:dom-arch}'s error-free genotyping assumption and drives $W_4 = +2.67$ and $Z_{W_5} = +5.04\sigma$. Conditioning \emph{APOBEC3A} expression on the single additive \texttt{<CN0>} deletion reduces $Z_{W_5}$ from $+5.04\sigma$ to $+1.44\sigma$ ($p = 0.15$; independent PC5 run $+5.10\sigma \to +1.47\sigma$), cuts $W_4$ by $87\%$ ($+2.666 \to +0.345$), and lowers $\Tquad$ to $0.16$. Even outside Theorem~\ref{thm:cone}'s error-free tag-genotype assumption, checking the edge contrasts and cone projection prevented deletion dropout from registering as diploid epistasis.
+
+\section{Independent Mammalian Replication: Valdar HS Outbred Mice (\texorpdfstring{$N = 1{,}814$}{N = 1,814})}\label{sec:mice}
+
+We next analyzed the Valdar Heterogeneous Stock (HS) outbred mouse cohort ($N = 1{,}814$~\cite{Valdar2006}, $19$ physiological and behavioral traits), which provides a $5\times$ larger sample size in a second mammalian species. Two independent pipelines were run (details in Appendix~\ref{app:mice}): a primary scan of $1{,}190$ trait-pair cis-LD tests summed over all $19$ traits ($\min_g n_g \ge 15$, $|D_{\EM}| \ge 0.05$) and a trait-agnostic independent scan of $4{,}710$ cis-LD pairs using full-GRM REML and cage-clustered inference.
+
+\begin{enumerate}
+\item \emph{Power gain of the $3\times 3$ Gram cone on real mouse genotypes.} Across $250$ real HS mouse cis-LD triplets (diploid $G_1 G_2$, $\beta_{AA} = 1.2$), replacing the triangle-only quadrilateral bound~\eqref{eq:triangle} with the exact $3\times 3$ Schoenberg--Gram cone~\eqref{eq:gram} doubled $\Tquad > 3$ power ($37.2\% \to 74.4\%$) and raised $\Tquad > 5$ power $25\times$ ($0.4\% \to 10.0\%$, while $|Z_{W_5}| > 5$ reached $98.4\%$).
+\item \emph{Sibship stratification (Theorem~\ref{thm:inbreeding}(2)).} The HS cohort contains $85$ full-sib families derived from eight inbred founders. Unadjusted PC-only controls showed family-level LD inflation ($10.4\%$--$13.2\%$ at $|Z_{W_5}| > 3$, $0.4\%$--$0.8\%$ at $> 5$, vs.\ $99.2\%$ / $86.4\%$ naive $|Z_{\IAA}|$), which motivated leave-one-chromosome-out (LOCO) GRM and family-clustered bootstrap controls.
+\item \emph{No surviving dominance-immune cis-epistasis across all $19$ traits.}
+\begin{itemize}
+\item In the primary scan ($1{,}190$ trait-pair tests; fixed-family cutoffs at $\alpha = 0.05/1{,}190$: normal $Z > 4.10$, $\chi_5^2$ $\Tquad > 5.26$), none of the $19$ naive hits ($|Z_{\IAA}| \ge 3.5$ across $7$ traits, including \emph{Biochem.ALP} chr19 $Z_{\IAA} = +5.64$, chr17 $-5.40$, and \emph{Biochem.LDL} chr11 $-5.28$) rejected $\Ladd(\theta)$ or $\Kquad(\theta)$ ($8/8$ at $|Z_{\IAA}| \ge 4.0$ had $|Z_{W_5}| < 2.0$; $0/19$ reached $Z_{\chi_5^2} \ge 4.0$ or $\Tquad \ge 3.0$).
+\item In the independent trait-agnostic $4{,}710$-pair replication scan, naive screening gave $1{,}718$ cis-epistasis hits ($|Z_{\IAA}| \ge 3.5$ across all $19$ traits; $162$ at $|Z_{\IAA}| \ge 5.0$ across $14$ traits). Among these, $97.4\%$ kept $|Z_{W_5}| < 3$ and $0/1{,}718$ ($0.000\%$) reached $\Tquad \ge 4.0$.
+\item Four mouse loci (\emph{Biochem.ALP} chr15, \emph{Obesity.EndNormalBW} chr1 and chr18, and \emph{Biochem.Sodium} chr19) exceeded $|Z_{W_5}| = 3.89$--$4.94$ under additive-only testing yet stayed inside the $3\times 3$ Gram cone (REML $\Tquad = 1.00$--$1.54$).
+\item Two sub-Bonferroni $\beta_{DD}$ candidates (\emph{Biochem.HDL} chr1, PC20 $\widetilde{Z}_{W_5} = +4.00$, $\Tquad = 3.89$; \emph{Biochem.Tot.Cholesterol} chr18, PC20 $\widetilde{Z}_{W_5} = +3.85$, $\Tquad = 3.66$) attenuated under LOCO-PC50, family-cluster block bootstrap ($169$ GRM clusters; $167$--$168$ non-missing per trait), and full-GRM REML (\emph{Biochem.HDL}: family-cluster $1.10$, cage-cluster $2.02$; \emph{Biochem.Tot.Cholesterol}: family-cluster $2.76$, REML $\Tquad = 2.36$). No cis-LD pair cleared both dominance-immune and family-controlled cutoffs across the $19$ traits.
+\end{itemize}
+\end{enumerate}
+
+\section{Discussion}\label{sec:discussion}
+
+The algebraic and conic tests in Theorems~\ref{thm:subspace}--\ref{thm:multianc} operate directly on nine unphased diploid genotype cells without sequencing or phasing. Unlike standard interaction pipelines that prune cis-LD pairs ($r^2 > 0.1$) to avoid phantom epistasis, unphased linear separation along the equal-MAF slice increases monotonically with cis-LD ($S_{W_5}(r^2) = r^2/[2(1 + r^2)] \uparrow 1/4$). Linkage equilibrium ($D = 0$) is the nine-cell mean-blind point, where unphased testing relies on the variance contrast $\dVar(1, 1)$ (Theorems~\ref{thm:decomp}, \ref{thm:variance}, and~\ref{thm:pitman}).
+
+Protecting against single-locus and same-sign untagged dominance through the $3\times 3$ Schoenberg--Gram cone carries an exact $16\times$ Pitman penalty, with global supremum $S_{\mathrm{quad}}^* = 1/64$ approached at the point $\bp^* = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4}, 0)$ of the three-haplotype infinite-sites minor-allele repulsion face ($\MAF = 1/4$, $r^{2*} = 1/9$, $|D'| = 1$). At $0$--$10\text{ kb}$ in $1000$ Genomes EUR, $30.9\%$ of pairs are exact three-haplotype pairs within $35.4\%$ total $|1 - 2\theta| = 1$ boundary-depleted pairs ($21.7\%$--$35.4\%$ across AFR/EAS/EUR). These pairs lie on three-haplotype faces that contain an allele relabeling of $\bp^*$, whose supremum $1/64$ is $2.79\times$ the equal-MAF four-haplotype peak; an individual pair comes close to this supremum only near the relabeling of $\bp^*$ on its own face. At the same time, three structural limits apply: intra-chromosomal cis-only haplotype epistasis lies in $\Ladd(\theta)$ and is indistinguishable from a single untagged additive variant even under exact phasing (Theorem~\ref{thm:subspace}(3)); unrestricted mixed-sign dominance matches all nine means, phased double-heterozygote means, and corner-matched variances of $-G_1 G_2$ at $K = 3$ and reproduces $G_1 G_2$ pointwise on every diplotype at $K = 4$ (Theorem~\ref{thm:cone}(3)); and on real cohorts, subpopulation LD differences induce Wahlund bias at marker-level $\FST = 0$, while hemizygous deletion dropout violates error-free tag calls (Theorem~\ref{thm:inbreeding}(2) and Section~\ref{subsec:apobec}). Four open problems remain.
+
+\needspace{5\baselineskip}\par\medskip\noindent\textbf{Open Question 7.1 (Higher-order $m$-locus diploid phantom subspaces and hypercube Gram cones).}\par\nopagebreak\noindent
+For $m \ge 3$ biallelic tag markers ($3^m$ diploid genotypes and $2^m$ haplotypes), chromosome-local untagged additive models span a $2^m$-dimensional subspace $\Ladd^{(m)}(\boldsymbol{\theta}) \subset \R^{3^m}$ of codimension $3^m - 2^m$, with $2^{m-1} - 1$ latent phase degrees of freedom in the all-heterozygote cell $(1, \dots, 1)$. Finding the exact phase-weighted annihilators, their higher-order mean--variance complementarity, and the $(2^m - 1) \times (2^m - 1)$ Schoenberg--Gram cone remains open.
+
+\needspace{5\baselineskip}\par\medskip\noindent\textbf{Open Question 7.2 (Non-linear link functions and case--control binary traits).}\par\nopagebreak\noindent
+Binary disease phenotypes modeled by logit or probit links map additive liabilities through a monotone nonlinear function $g(\eta)$, generating apparent dominance on the probability scale. Describing the image $\{g(\bmu) : \bmu \in \Ladd(\theta)\}$ and its intersection with $\Kquad(\theta)$ remains open for case--control biobank scans.
+
+\needspace{5\baselineskip}\par\medskip\noindent\textbf{Open Question 7.3 (Exact $K = 2$ mixed-sign minimal variance inflation and profiled-$(\theta, \bw)$ dual certification).}\par\nopagebreak\noindent
+In Theorem~\ref{thm:cone}(3), $K = 3$ mixed-sign variants match all nine means of $-G_1 G_2$ with $\dph = \dVar = 0$, while the unadjusted $K = 2$ rhombus leaves $\dVar = d^2\theta(1 - \theta) > 0$. It is open whether any $K = 2$ mixed-sign model matches all nine means of $G_1 G_2$ with $\dVar = 0$. On the computational side, fast dual-certified solvers for the jointly profiled $(\theta, \bw)$ cone test are needed to achieve $\chi_6^2$ stochastic dominance at fixed $d_k = \Theta(1)$.
+
+\needspace{5\baselineskip}\par\medskip\noindent\textbf{Open Question 7.4 (Biobank-scale trans-ancestry deployment and formal hemizygous-dropout modeling).}\par\nopagebreak\noindent
+Biobank cohorts ($N = 10^5$--$10^6$) provide the sample size needed to offset the $16\times$ Pitman penalty of the $3\times 3$ Schoenberg--Gram cone and apply Theorem~\ref{thm:multianc} across ancestries. Extending Theorem~\ref{thm:cone} to an explicit probabilistic model of hemizygous deletion dropout, as seen at \emph{APOBEC3A}/\emph{APOBEC3B}, will test whether any non-MHC cis-epistasis pairs survive both dominance immunity and structural-variant controls.
+
+\appendix
+
+\section{Methods, Simulation Grids, and Cohort Pipelines}\label{app:methods}
+
+A reproduction archive deposited with this paper on Zenodo contains the analytical checks, simulation scripts, human and mouse pipelines, independent verification code, frozen summary outputs, dataset download instructions, and checksums.
+
+\subsection{Finite-Sample Estimators, Cone Optimization, and \texorpdfstring{$\chi_5^2$}{chi2-5} / Profiled \texorpdfstring{$\chi_6^2$}{chi2-6} Calibration}\label{app:est}
+
+Write $n_{g_1 g_2}$, $\hat{\mu}_{g_1 g_2}$, and $s_{g_1 g_2}^2$ for the sample count, mean, and unbiased sample variance ($n_{g_1 g_2} - 1$ denominator) in cell $(g_1, g_2)$, requiring $n_{g_1 g_2} \ge 2$ in all nine cells (with stricter cohort cutoffs below).
+
+\emph{Unphased HWE-EM and $\widehat{\Var}(\hat{\theta}_{\EM})$.} Starting from $\bp^{(0)} = (\frac{1}{4}, \frac{1}{4}, \frac{1}{4}, \frac{1}{4})$, HWE-EM iterates $\theta^{(t)} = p_{00}^{(t)} p_{11}^{(t)} / (p_{00}^{(t)} p_{11}^{(t)} + p_{01}^{(t)} p_{10}^{(t)})$ and $p_{00}^{(t+1)} = (c_{00} + n_{11}\theta^{(t)})/(2 N)$ (with $c_{00} = 2 n_{00} + n_{01} + n_{10}$, etc.) for $80$ iterations ($60$ on GPU; $100$ in independent verification checks; floor $10^{-12}$, renormalized on the simplex). Parameterizing $\boldsymbol{\eta} = (p_{00}, p_{01}, p_{10})^\top$ with $S(\boldsymbol{\eta}) = p_{00} p_{11} + p_{01} p_{10}$, the observed $3\times 3$ multinomial Fisher information is $I_{\mathrm{obs}}(\hat{\boldsymbol{\eta}}) = \mathrm{diag}(c_{00}/\hat{p}_{00}^2, c_{01}/\hat{p}_{01}^2, c_{10}/\hat{p}_{10}^2) + (c_{11}/\hat{p}_{11}^2)\mathbf{1}_3\mathbf{1}_3^\top + n_{11}(\nabla S\nabla S^\top / S^2 - H_S/S)$, giving $\widehat{\Var}(\hat{\theta}_{\EM}) = \nabla\theta^\top I_{\mathrm{obs}}^{-1}\nabla\theta$ (exact linear solve when $\lambda_{\min} > 10^{-9}$, Moore--Penrose pseudoinverse otherwise). A $4$-parameter Wright-$\FIS$ MLE via BFGS ($F = 0.95\tanh(z_F)$, gradient tolerance $10^{-8}$) is evaluated for sensitivity checks.
+
+\emph{Welch + delta-method covariance and $\Tquad$.} With $\hat{\bW} = L(\hat{\theta}_{\EM})\hat{\bmu}$,
+\[
+  \hat{\Sigma}_W \;=\; L(\hat{\theta}_{\EM})\,\mathrm{diag}\!\left(\frac{s_{g_1 g_2}^2}{n_{g_1 g_2}}\right) L(\hat{\theta}_{\EM})^\top \;+\; \frac{1}{4}\hat{I}_{AA}^2\,\widehat{\Var}(\hat{\theta}_{\EM})\,\be_5\be_5^\top.
+\]
+We form $Z_{W_5} = \hat{W}_5 / \sqrt{(\hat{\Sigma}_W)_{55}}$, $\widetilde{Z}_{W_5} = \bv^\top\hat{\bW}/\sqrt{\bv^\top\hat{\Sigma}_W\bv}$ ($\bv = (-\frac{1}{4}, -\frac{1}{4}, -\frac{1}{4}, -\frac{1}{4}, 1)^\top$), the joint 5-df Wald test $\chi_5^2 = \hat{\bW}^\top\hat{\Sigma}_W^{-1}\hat{\bW}$ (mapped to equivalent two-sided $Z_{\chi_5^2}$), and
+\[
+  \Tquad \;:=\; \sqrt{\;\min_{s \in \{+1, -1\}}\;\min_{\bw \in \Kquad^{(s)}(\hat{\theta}_{\EM})} (\hat{\bW} - \bw)^\top \hat{\Sigma}_W^{-1}(\hat{\bW} - \bw)\;}.
+\]
+On each sign branch $s \in \{+1, -1\}$, we parameterize $\Kquad^{(s)}$ by an unconstrained $6$-parameter Cholesky embedding in $\R^3$ ($\bu_1 = (x_1, 0, 0)$, $\bu_2 = (x_2, y_2, 0)$, $\bu_3 = (x_3, y_3, z_3)$) and minimize with analytical gradients across $5$ BFGS starts per sign (gradient tolerance $10^{-9}$, up to $300$ iterations; checked against an unconstrained $9$-parameter $3$-vector solver). Since BFGS and Adam always return a feasible vector in $\Kquad$, the value reported upper-bounds the exact cone distance. Non-rejections ($\Tquad \le 3.79$) are therefore conservative, whereas any rejection claim needs dual certification. In genome-wide scans we compute $\Tquad$ whenever $|Z_{W_5}| \ge 2.5$ or $Z_{\chi_5^2} \ge 2.5$ (threshold $0.0$ in targeted audits); because $Z_{\chi_5^2} = 2.5$ matches $\sqrt{\chi_5^2} \approx 3.82$, every pair with $\Tquad \ge 3.82$ is evaluated.
+
+\emph{Calibration scope (known $\theta$ / local dominance vs.\ fixed non-local dominance).} Suppose $\theta$ is known or $d_k = O(N^{-1/2})$, making the cone-boundary drift from $\hat{\theta}_{\EM} - \theta = O_p(N^{-1/2})$ equal to $O_p(N^{-1}) = o(N^{-1/2})$. For any $\bw_0(\theta) \in \Kquad^+(\theta) \cup \Kquad^-(\theta)$, we have $\Tquad^2 \le (\hat{\bW} - \bw_0)^\top\hat{\Sigma}_W^{-1}(\hat{\bW} - \bw_0) \xrightarrow{d} \chi_5^2$, giving $\Tquad^2 \preceq \chi_5^2$. (Since $\Kquad^+ \cup \Kquad^-$ is a non-convex union of opposite-sign cones, we state only this $\chi_5^2$ stochastic upper bound rather than a convex $\bar{\chi}^2$ law.) For fixed $d_k = \Theta(1)$ with plug-in $\hat{\theta}_{\EM}$, $\bw_0(\theta)$ may lie outside $\Kquad(\hat{\theta}_{\EM})$, adding slight tail inflation. Profiling jointly over $(\theta, \bw)$ with $\hat{\bW}(\theta) = L(\theta)\hat{\bmu}$ and $\hat{\Sigma}_{W, \mathrm{pheno}}(\theta) = L(\theta)\mathrm{diag}(s_g^2/n_g)L(\theta)^\top$ guarantees asymptotic $\chi_6^2$ stochastic domination for arbitrary fixed $d_k = \Theta(1)$:
+\[
+  \min_{\theta \in (0, 1),\; \bw \in \Kquad(\theta)} \left[(\hat{\bW}(\theta) - \bw)^\top \hat{\Sigma}_{W, \mathrm{pheno}}(\theta)^{-1}(\hat{\bW}(\theta) - \bw) + \frac{(\theta - \hat{\theta}_{\EM})^2}{\widehat{\Var}(\hat{\theta}_{\EM})}\right].
+\]
+At the true $(\theta, \bw_0(\theta))$, the phenotype quadratic form converges conditionally on $\bn$ to $\chi_5^2$, while the second term is a function of $\bn$ alone and converges marginally to $\chi_1^2$. Because the conditional $\chi_5^2$ limit does not depend on $\bn$, the two terms are asymptotically independent, and their sum converges unconditionally to $\chi_5^2 + \chi_1^2 = \chi_6^2$. Fixed-family reference Bonferroni thresholds at $\alpha = 0.05/M$ are: for $M = 86{,}964$ ($\alpha = 5.75 \times 10^{-7}$), two-sided normal $Z > 5.00$ ($4.999$) and $\chi_5^2$ $\Tquad > 6.09$ ($6.090$); for $M = 1{,}190$ ($\alpha = 4.20 \times 10^{-5}$), $Z > 4.10$ ($4.096$) and $\Tquad > 5.26$ ($5.261$).
+
+\emph{Double-heterozygote variance statistic.} With $\dVarhat(1, 1) = s_{11}^2 - \frac{\hat{\theta}}{2}(s_{00}^2 + s_{22}^2) - \frac{1 - \hat{\theta}}{2}(s_{02}^2 + s_{20}^2)$ and Gaussian-theory standard error $\widehat{\mathrm{SE}}(\dVarhat) = \bigl[\frac{2 s_{11}^4}{n_{11} - 1} + \frac{\hat{\theta}^2}{4}(\frac{2 s_{00}^4}{n_{00} - 1} + \frac{2 s_{22}^4}{n_{22} - 1}) + \frac{(1 - \hat{\theta})^2}{4}(\frac{2 s_{02}^4}{n_{02} - 1} + \frac{2 s_{20}^4}{n_{20} - 1})\bigr]^{1/2}$, we report $Z_{\dVar} = \dVarhat / \widehat{\mathrm{SE}}(\dVarhat)$.
+
+\subsection{Simulation Specifications (Table~\ref{tab:mc})}\label{app:sim}
+
+All $570{,}000$ drawn ($547{,}305$ retained after $\min_g n_g \ge 5$) cohorts ran in \texttt{float64} with fixed seed \texttt{20261214} and $\sigma^2 = 1.0$, using a moment-matched cell-summary generator (drawing exact multinomial genotype counts, exact $\mathrm{Binomial}(n_{11}, \theta_{\mathrm{true}})$ cis/trans counts, and Gaussian cell means and $\chi^2$ cell variances matched to conditional moments; individual-level Bernoulli hidden alleles with large $|\beta_U|$ can induce excess kurtosis in $s_g^2$, making empirical fourth-moment/sandwich variance estimators preferable for $Z_{\dVar}$ in non-Gaussian settings) on equal-MAF haplotypes $\bp = (0.25 + D, 0.25 - D, 0.25 - D, 0.25 + D)$:
+\begin{itemize}
+\item \emph{Experiment~1 ($24$ $(D, N)$ cells; $457{,}313 / 480{,}000$ retained):} $D \in \{0.00, 0.05, 0.10, 0.15\}$, $N \in \{358, 1{,}000, 2{,}000, 5{,}000, 20{,}000, 100{,}000\}$; untagged additive ($K = 1$, $\beta_U = 1.2$, $\bq = (0.05, 0.05, 0.05, 0.95)$, $B = 10{,}000$/cell), untagged dominance ($K = 1$, $a_U = 0.8$, $d_U = 1.2$, $\bq = (0.05, 0.15, 0.15, 0.95)$, $B = 5{,}000$/cell), and true diploid ($\beta_{AA} = 0.40$, $B = 5{,}000$/cell), with $4$ multi-starts per sign and $160$ Adam steps (learning rate $0.08 \to 0.02 \to 0.004$) for GPU cone projection. Cells below $100\%$ retention are solely low-$N$/high-$D$: $(0.05, 358)$ ($9{,}977/4{,}990/4{,}990$), $(0.10, 358)$ ($8{,}328/4{,}170/4{,}170$), $(0.15, 358)$ ($841/453/453$), $(0.15, 1{,}000)$ ($9{,}466/4{,}738/4{,}738$), and $(0.15, 2{,}000)$ ($9{,}999/5{,}000/5{,}000$); the remaining $19$ cells retained $100.0\%$.
+\item \emph{Experiment~2 (Wright $\FIS$; $49{,}996 / 50{,}000$ retained):} $N = 5{,}000$, $D = 0.10$, $\beta_U = 1.5$, $\bq = (0.05, 0.05, 0.05, 0.95)$, $B = 10{,}000$ per $\FIS \in \{-0.15, 0.00, +0.20, +0.40, +0.60\}$ ($9{,}996$ retained at $\FIS = -0.15$, $10{,}000$ at all $\FIS \ge 0$).
+\item \emph{Experiment~3 (Fine LD sweep; $39{,}996 / 40{,}000$ retained):} $N = 10{,}000$, $\beta_{AA} = 0.45$, $B = 5{,}000$ per $D \in \{0.00, 0.03, \dots, 0.21\}$ ($4{,}996$ retained at $D = 0.21$, $5{,}000$ at all $D \le 0.18$).
+\end{itemize}
+
+\subsection{Geuvadis EUR 22-Autosome Human Pipeline}\label{app:human}
+
+We intersected $1000$ Genomes Phase 3 (\texttt{v5a/v5b}, GRCh37, \texttt{super\_pop == "EUR"}) with Geuvadis \texttt{GD462} RPKM expression~\cite{Lappalainen2013} ($N = 358$ EUR; biallelic phased SNPs, $0.10 \le \mathrm{EUR\_AF} \le 0.90$, $\MAF \ge 0.12$, HWE $p > 10^{-3} \to 4{,}373{,}280$ SNPs). The primary all-22-autosome scan regressed top-$10$ chromosome-22 1-in-25 thinned genotype PCs (capturing continental European axes without cis-eQTL collider leakage on autosomes 1--21, verified concordant with independent top-$5$ PC verification runs) with primary INT expression plus $\log_2(\mathrm{RPKM} + 0.1)$ (independent run $+0.01$) and linear RPKM sensitivity. Within $\pm 500\text{ kb}$ of each gene's TSS ($22{,}721$ expressed genes with $\ge 5$ SNPs), SNPs were ranked by marginal $|r(G, Y_{\mathrm{INT}})|$ and greedily LD-pruned at $|r| < 0.92$ (up to $35$ SNPs, stopping at $|r| < 0.12$ once $\ge 15$ retained); all unordered pairs passing $\min_g n_g \ge 8$ and $|D_{\EM}| \ge 0.03$ gave $86{,}964$ tests. For $|Z_{\IAA}| \ge 4.0$ hits, the top $30$ marginal non-tag cis-SNPs were regressed out individually by OLS, reporting the minimum residual $|Z_{\IAA}|$. EIV-deattenuated zero-intercept slopes used $\hat{\beta}_{\mathrm{EIV}} = (\sum x_j y_j)/(\sum x_j^2 - \sum \widehat{\mathrm{SE}}(x_j)^2)$ with $x_j = \hat{I}_{AA, j}/2$ and $y_j = \hat{d}_{\mathrm{phase}, j}$. For strictly leak-free split-half CV (chr17--22, $4{,}217$ Split-A genes), individuals were randomly split (seed \texttt{20261214}) into disjoint halves ($N_A = N_B = 179$) with all variant QC ($\MAF \ge 0.12$, HWE $p > 10^{-3}$, no full-sample \texttt{EUR\_AF} pre-filter), within-split genotype PCA, PC10 residualization, INT normalization, marginal ranking, LD pruning, and naive discovery ($|Z_{\IAA, A}| \ge 3.0$) confined strictly to Split~A ($1{,}156$ Split-A discoveries $\to 578$ evaluated Split-B pairs and $578$ excluded solely for $\min_g n_{g, B} < 3$). The real-human Wahlund control ($n = 220$ chr22 pairs) simulated $Y = 2.0 G_u + 1.5\ind_{\mathrm{YRI}} + \mathcal{N}(0, 1)$ on pooled EUR $+$ YRI ($N = 445$) vs.\ EUR-only ($N = 358$).
+
+\subsection{Valdar HS Outbred Mouse Pipeline}\label{app:mice}
+
+From CRAN \texttt{BGLR} (\texttt{mice}, $N = 1{,}814$, $10{,}346$ SNPs, GRM \texttt{mice.A}~\cite{Valdar2006}), autosomal QC ($\mathrm{chr} \neq \mathrm{X}$, $\MAF \ge 0.12$, HWE $p > 10^{-3}$) retained $6{,}762$ SNPs across $19$ quantitative traits (\emph{Obesity}: \texttt{BMI}, \texttt{BodyLength}, \texttt{EndNormalBW}; \emph{Biochem}: \texttt{Albumin}, \texttt{ALP}, \texttt{ALT}, \texttt{AST}, \texttt{Calcium}, \texttt{Chloride}, \texttt{Creatinine}, \texttt{Glucose}, \texttt{HDL}, \texttt{LDL}, \texttt{Phosphorous}, \texttt{Sodium}, \texttt{Tot.Cholesterol}, \texttt{Tot.Protein}, \texttt{Triglycerides}, \texttt{Urea}). The primary scan regressed \texttt{GENDER}, \texttt{Litter}, \texttt{CageDensity}, and top-$20$ GRM eigenvectors, picking up to $25$ LD-pruned ($|r| < 0.94$) marginal SNPs per trait/chromosome within $\le 15\text{ Mb}$ ($\min_g n_g \ge 15$, $|D_{\EM}| \ge 0.05 \to 1{,}190$ total trait-pair tests). The independent replication scan tested a trait-agnostic panel of $4{,}710$ cis-LD pairs ($\le 5\text{ Mb}$, $|r| < 0.92$, $\min_g n_g \ge 15$, $|D_{\EM}| \ge 0.05$) with exact full-GRM REML ($V = h^2 A + (1 - h^2) I$) and CR1 cage-clustered covariance. LOCO follow-up formed chromosome-specific $K_{\mathrm{LOCO}}$ (top-$50$ PCs) and ran $500$ block-bootstrap resamples (seed \texttt{20261214}) over the $169$ connected GRM family clusters ($A_{ij} \ge 0.25$; $167$--$168$ non-missing per trait).
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\medskip
+{\footnotesize\linespread{0.94}\selectfont
+\begin{thebibliography}{35}
+\setlength{\itemsep}{0.5pt plus 0.2pt}
+\setlength{\parskip}{0pt}
+\raggedright
+
+\bibitem{AlvarezCastro2007}
+J.~M.~\'Alvarez-Castro and \"O.~Carlborg,
+\emph{A unified model for functional and statistical epistasis and its application in quantitative trait loci analysis},
+Genetics \textbf{176} (2007), no.~2, 1151--1167,
+\mbox{\url{https://doi.org/10.1534/genetics.106.067348}}
+
+\bibitem{AlvarezCastro2019}
+J.~M.~\'Alvarez-Castro and R.~M.~Crujeiras,
+\emph{Orthogonal decomposition of the genetic variance for epistatic traits under linkage disequilibrium---applications to the analysis of Bateson--Dobzhansky--M\"uller incompatibilities and sign epistasis},
+Front.\ Genet.\ \textbf{10} (2019), 54,
+\mbox{\url{https://doi.org/10.3389/fgene.2019.00054}}
+
+\bibitem{Brown2014}
+A.~A.~Brown, A.~Buil, A.~Vi\~nuela, T.~Lappalainen, H.-F.~Zheng, J.~B.~Richards, K.~S.~Small, T.~D.~Spector, E.~T.~Dermitzakis, and R.~Durbin,
+\emph{Genetic interactions affecting human gene expression identified by variance association mapping},
+eLife \textbf{3} (2014), e01381,
+\mbox{\url{https://doi.org/10.7554/eLife.01381}}
+
+\bibitem{Chatelain2021}
+C.~Chatelain, S.~Lessard, V.~Thuillier, C.~Carliez, D.~Rajpal, and F.~Aug\'e,
+\emph{Atlas of epistasis},
+medRxiv (2021),
+\mbox{\url{https://doi.org/10.1101/2021.03.17.21253794}}
+
+\bibitem{Cockerham1954}
+C.~C.~Cockerham,
+\emph{An extension of the concept of partitioning hereditary variance for analysis of covariances among relatives when epistasis is present},
+Genetics \textbf{39} (1954), no.~6, 859--882.
+
+\bibitem{Cordell2002}
+H.~J.~Cordell,
+\emph{Epistasis: what it means, what it doesn't mean, and statistical methods to detect it in humans},
+Hum.\ Mol.\ Genet.\ \textbf{11} (2002), no.~20, 2463--2468.
+
+\bibitem{Cordell2009}
+H.~J.~Cordell,
+\emph{Detecting gene--gene interactions that underlie human diseases},
+Nat.\ Rev.\ Genet.\ \textbf{10} (2009), no.~6, 392--404.
+
+\bibitem{delosCampos2019}
+G.~de~los~Campos, D.~A.~Sorensen, and M.~A.~Toro,
+\emph{Imperfect linkage disequilibrium generates phantom epistasis (\& perils of big data)},
+G3: Genes|Genomes|Genetics \textbf{9} (2019), no.~5, 1429--1436,
+\mbox{\url{https://doi.org/10.1534/g3.119.400101}}
+
+\bibitem{Fish2016}
+A.~E.~Fish, J.~A.~Capra, and W.~S.~Bush,
+\emph{Are interactions between cis-regulatory variants evidence for biological epistasis or statistical artifacts?},
+Am.\ J.\ Hum.\ Genet.\ \textbf{99} (2016), no.~4, 817--830,
+\mbox{\url{https://doi.org/10.1016/j.ajhg.2016.07.022}}
+
+\bibitem{Haig2011}
+D.~Haig,
+\emph{Does heritability hide in epistasis between linked SNPs?},
+Eur.\ J.\ Hum.\ Genet.\ \textbf{19} (2011), no.~2, 123,
+\mbox{\url{https://doi.org/10.1038/ejhg.2010.161}}
+
+\bibitem{Hemani2021}
+G.~Hemani, K.~Shakhbazov, H.-J.~Westra, et~al.,
+\emph{Retraction Note: Detection and replication of epistasis influencing transcription in humans},
+Nature \textbf{596} (2021), 306 (retracting Nature \textbf{508} (2014), 249--253),
+\mbox{\url{https://doi.org/10.1038/s41586-021-03766-y}}
+Companion Matters Arising: G.~Hemani, J.~E.~Powell, H.~Wang, et~al.,
+\emph{Phantom epistasis between unlinked loci},
+Nature \textbf{596} (2021), E1--E3,
+\mbox{\url{https://doi.org/10.1038/s41586-021-03765-z}}
+
+\bibitem{Hivert2021}
+V.~Hivert, J.~Sidorenko, F.~Rohart, M.~E.~Goddard, J.~Yang, N.~R.~Wray, L.~Yengo, and P.~M.~Visscher,
+\emph{Estimation of non-additive genetic variance in human complex traits from a large sample of unrelated individuals},
+Am.\ J.\ Hum.\ Genet.\ \textbf{108} (2021), no.~5, 786--798,
+\mbox{\url{https://doi.org/10.1016/j.ajhg.2021.02.014}}
+
+\bibitem{Hoehe2014}
+M.~R.~Hoehe, G.~M.~Church, H.~Lehrach, T.~Kroslak, S.~Palczewski, K.~Nowick, S.~Schulz, E.-K.~Suk, and T.~Huebsch,
+\emph{Multiple haplotype-resolved genomes reveal population patterns of gene and protein diplotypes},
+Nat.\ Commun.\ \textbf{5} (2014), 5569,
+\mbox{\url{https://doi.org/10.1038/ncomms6569}}
+
+\bibitem{Ignatieva2026}
+A.~Ignatieva and L.~A.~F.~Ferreira,
+\emph{Phantom epistasis through the lens of genealogies},
+Genetics \textbf{232} (2026), no.~1, iyaf184,
+\mbox{\url{https://doi.org/10.1093/genetics/iyaf184}}
+
+\bibitem{JohriCharlesworth2025}
+P.~Johri and B.~Charlesworth,
+\emph{A gene-based model of fitness and its implications for genetic variation: linkage disequilibrium},
+Genetics \textbf{231} (2025), no.~3, iyaf168,
+\mbox{\url{https://doi.org/10.1093/genetics/iyaf168}}
+
+\bibitem{KaoZeng2002}
+C.-H.~Kao and Z.-B.~Zeng,
+\emph{Modeling epistasis of quantitative trait loci using Cockerham's model},
+Genetics \textbf{160} (2002), no.~3, 1243--1261.
+
+\bibitem{Kidd2007}
+J.~M.~Kidd, T.~L.~Newman, E.~Tuzun, R.~Kaul, and E.~E.~Eichler,
+\emph{Population stratification of a common APOBEC gene deletion polymorphism},
+PLoS Genet.\ \textbf{3} (2007), no.~4, e63,
+\mbox{\url{https://doi.org/10.1371/journal.pgen.0030063}}
+
+\bibitem{Lappalainen2013}
+T.~Lappalainen, M.~Sammeth, M.~R.~Friedl\"ander, et~al.,
+\emph{Transcriptome and genome sequencing uncovers functional variation in humans},
+Nature \textbf{501} (2013), 506--511,
+\mbox{\url{https://doi.org/10.1038/nature12531}}
+
+\bibitem{LiLiu2026}
+J.~Li and X.~Liu,
+\emph{Robust cis-by-trans epistasis in the human plasma proteome highlights an ABO-centered interaction network},
+Am.\ J.\ Hum.\ Genet.\ \textbf{113} (2026), no.~10, 2068--2081,
+\mbox{\url{https://doi.org/10.1016/j.ajhg.2026.09.003}}
+
+\bibitem{MakiTanila2014}
+A.~M\"aki-Tanila and W.~G.~Hill,
+\emph{Influence of gene interaction on complex trait variation with multilocus models},
+Genetics \textbf{198} (2014), no.~1, 355--367,
+\mbox{\url{https://doi.org/10.1534/genetics.114.165282}}
+
+\bibitem{NikZainal2014}
+S.~Nik-Zainal, D.~C.~Wedge, L.~B.~Alexandrov, et~al.,
+\emph{Association of a germline copy number polymorphism of APOBEC3A and APOBEC3B with burden of putative APOBEC-dependent mutations in breast cancer},
+Nat.\ Genet.\ \textbf{46} (2014), no.~5, 487--491,
+\mbox{\url{https://doi.org/10.1038/ng.2955}}
+
+\bibitem{Pare2010}
+G.~Par\'e, N.~R.~Cook, P.~M.~Ridker, and D.~I.~Chasman,
+\emph{On the use of variance per genotype as a tool to identify quantitative trait interaction effects},
+PLoS Genet.\ \textbf{6} (2010), no.~6, e1000981,
+\mbox{\url{https://doi.org/10.1371/journal.pgen.1000981}}
+
+\bibitem{Schaid2002}
+D.~J.~Schaid, C.~M.~Rowland, D.~E.~Tines, R.~M.~Jacobson, and G.~A.~Poland,
+\emph{Score tests for association between traits and haplotypes when linkage phase is ambiguous},
+Am.\ J.\ Hum.\ Genet.\ \textbf{70} (2002), no.~2, 425--434.
+
+\bibitem{Schrauf2020}
+M.~F.~Schrauf, J.~W.~R.~Martini, H.~Simianer, G.~de~los~Campos, R.~Cantet, J.~Freudenthal, A.~Korte, and S.~Munilla,
+\emph{Phantom epistasis in genomic selection: on the predictive ability of epistatic models},
+G3: Genes|Genomes|Genetics \textbf{10} (2020), no.~9, 3137--3145,
+\mbox{\url{https://doi.org/10.1534/g3.120.401300}}
+
+\bibitem{Valdar2006}
+W.~Valdar, L.~C.~Solberg, D.~Gauguier, S.~Burnett, P.~Klenerman, W.~O.~Cookson, M.~S.~Taylor, J.~N.~P.~Rawlins, R.~Mott, and J.~Flint,
+\emph{Genome-wide genetic association of complex traits in heterogeneous stock mice},
+Nat.\ Genet.\ \textbf{38} (2006), no.~8, 879--887,
+\mbox{\url{https://doi.org/10.1038/ng1840}}
+
+\bibitem{VellerCoop2024}
+C.~Veller and G.~Coop,
+\emph{Interpreting population- and family-based genome-wide association studies in the presence of confounding},
+PLoS Biol.\ \textbf{22} (2024), no.~4, e3002511,
+\mbox{\url{https://doi.org/10.1371/journal.pbio.3002511}}
+
+\bibitem{Vitezica2013}
+Z.~G.~Vitezica, L.~Varona, and A.~Legarra,
+\emph{On the additive and dominant variance and covariance of individuals within the genomic selection scope},
+Genetics \textbf{195} (2013), no.~4, 1223--1230,
+\mbox{\url{https://doi.org/10.1534/genetics.113.155176}}
+
+\bibitem{Vitezica2017}
+Z.~G.~Vitezica, A.~Legarra, M.~A.~Toro, and L.~Varona,
+\emph{Orthogonal estimates of variances for additive, dominance, and epistatic effects in populations},
+Genetics \textbf{206} (2017), no.~3, 1297--1307,
+\mbox{\url{https://doi.org/10.1534/genetics.116.199406}}
+
+\bibitem{Wang2019}
+H.~Wang, F.~Zhang, J.~Zeng, Y.~Wu, K.~E.~Kemper, A.~Xue, M.~Zhang, J.~E.~Powell, M.~E.~Goddard, N.~R.~Wray, P.~M.~Visscher, A.~F.~McRae, and J.~Yang,
+\emph{Genotype-by-environment interactions inferred from genetic effects on phenotypic variability in the UK Biobank},
+Sci.\ Adv.\ \textbf{5} (2019), no.~8, eaaw3538,
+\mbox{\url{https://doi.org/10.1126/sciadv.aaw3538}}
+
+\bibitem{WangZeng2006}
+T.~Wang and Z.-B.~Zeng,
+\emph{Models and partition of variance for quantitative trait loci with epistasis and linkage disequilibrium},
+BMC Genet.\ \textbf{7} (2006), 9.
+
+\bibitem{Wei2014}
+W.-H.~Wei, G.~Hemani, and C.~S.~Haley,
+\emph{Detecting epistasis in human complex traits},
+Nat.\ Rev.\ Genet.\ \textbf{15} (2014), no.~11, 722--733,
+\mbox{\url{https://doi.org/10.1038/nrg3747}}
+
+\bibitem{Weir1996}
+B.~S.~Weir,
+\emph{Genetic Data Analysis II},
+Sinauer Associates, Sunderland, MA, 1996.
+
+\bibitem{Wood2014}
+A.~R.~Wood, M.~A.~Tuke, M.~A.~Nalls, D.~G.~Hernandez, S.~Bandinelli, A.~B.~Singleton, D.~Melzer, L.~Ferrucci, T.~M.~Frayling, and M.~N.~Weedon,
+\emph{Another explanation for apparent epistasis},
+Nature \textbf{514} (2014), E3--E5,
+\mbox{\url{https://doi.org/10.1038/nature13691}}
+
+\bibitem{Zan2018}
+Y.~Zan, S.~K.~G.~Forsberg, and \"O.~Carlborg,
+\emph{On the relationship between high-order linkage disequilibrium and epistasis},
+G3: Genes|Genomes|Genetics \textbf{8} (2018), no.~8, 2817--2824,
+\mbox{\url{https://doi.org/10.1534/g3.118.200513}}
+
+\bibitem{Zeng2005}
+Z.-B.~Zeng, T.~Wang, and W.~Zou,
+\emph{Modeling quantitative trait loci and interpretation of models},
+Genetics \textbf{169} (2005), no.~3, 1711--1725.
+
+\end{thebibliography}}
+
+\end{document}

@@ -1,0 +1,56 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Section 2.1, eqs. (theta) and (one-minus-2theta): theta is the double-heterozygote cis-phase probability, theta in (0,1), 1 - 2 theta = -D/(p00 p11 + p01 p10)	146-153	PhantomEpistasis.setup_theta	PROVED	
+Theorem 1, proof: cell means of a chromosome-local additive model are the haplotype map of a_h (corners 2a_h, edges a_h + a_h', (1,1) the phase average)	188	PhantomEpistasis.thm1_cell_means	PROVED	
+Theorem 1(1): a nine-genotype mean vector arises from some architecture in A_add if and only if it lies in L_add(theta)	172-181	PhantomEpistasis.thm1_exact_subspace	PROVED	
+Theorem 1(1): L_add(theta) is four-dimensional	178-181	PhantomEpistasis.thm1_dim	PROVED	
+Theorem 1, proof of (2): independent Bernoulli untagged alleles form a chromosome-local law with conditional allele frequencies q	190	PhantomEpistasis.bernoulliLaw_spec	PROVED	
+Theorem 1(2): every mu in L_add(theta) is realized by a single binary untagged additive variant with beta_U >= 0 and q_h in [0,1]	182;190	PhantomEpistasis.thm1_single_variant	PROVED	
+Theorem 1(3): a cis-only model has diplotype means c_h + c_h', lies in L_add(theta), and I_AA = 2(a00 + a11 - a01 - a10)	183	PhantomEpistasis.thm1_cis_only	PROVED	
+Theorem 1(3): the cis-only model shares its ordered-diplotype means with the single variant mu0 = 2c_min, beta_U = c_max - c_min, q_h = (c_h - c_min)/(c_max - c_min)	183	PhantomEpistasis.thm1_cis_single_variant	PROVED	Whenever c_max > c_min.
+Theorem 1(3): the cis-product interaction equals in diplotype means a single untagged additive allele confined to haplotype 11	183	PhantomEpistasis.thm1_cis_product	PROVED	
+Theorem 1(3): on L_add(theta), I_AA takes arbitrary real values	183	PhantomEpistasis.thm1_IAA_arbitrary	PROVED	
+Theorem 2A, eq. (W-saturated): the five invariants under the saturated parameterization	196-209	PhantomEpistasis.thm2A_W_saturated	PROVED	
+Theorem 2A(1), eq. (W5-tilde): the direct-dominance-immune contrast; it vanishes on L_add(theta)	212-216	PhantomEpistasis.thm2A_W5tilde	PROVED	
+Theorem 2A(2), eq. (W5-pure): pure diploid G1G2 epistasis; D = 0 iff theta = 1/2 (inside L_add(1/2)); outside L_add(theta) for D != 0	217-221	PhantomEpistasis.thm2A_pure	PROVED	Separation from L_add(theta) for D != 0 needs beta_AA != 0.
+Theorem 2B(1): Wright inbreeding with F in [0,1) leaves the cell means, theta_true and W(theta_true) = 0 unchanged	228	PhantomEpistasis.thm2B_inbreeding_invariance	PROVED	
+Theorem 2B(1), eq. (em-fixed): for every valid F the diplotype probabilities are nonnegative and p is a fixed point of the HWE-EM step	228-231	PhantomEpistasis.thm2B_em_fixed_point	PROVED	
+Theorem 2B(1), scope note: conditional IBD probability f_h and corner variance sigma_eps^2 + 2(1 + f_h) v_h	232	PhantomEpistasis.thm2B_inbred_corner_variance	PROVED	The corner variance with f_h = F/((1 - F) p_h + F) substituted; the posterior IBD probability is not stated as a separate row.
+Theorem 2B(2), eq. (wahlund): the haplotype-level Wahlund bound with the l1 norms 4 and 2	233-236;242	PhantomEpistasis.thm2B_wahlund_bound	PROVED	
+Theorem 2B(2): the equal-MAF mixture example (F_ST = 0) has pooled W1 = -32/455	237;242	PhantomEpistasis.thm2B_wahlund_example	PROVED	
+Theorem 3(1), eq. (dvar): the haplotype-heteroscedasticity-immune variance identity and the four edge-variance identities	248-259;270	PhantomEpistasis.thm3_variance_identity	PROVED	
+Theorem 3(1) and 3(3): under pure diploid epistasis Delta_Var(1,1) = 0 and Delta_ph = 0	259;261	PhantomEpistasis.thm3_pure_diploid	PROVED	
+Theorem 3(2): mean-variance complementarity; maximum I_AA^2/16 at theta = 1/2	260	PhantomEpistasis.thm3_complementarity	PROVED	
+Theorem 3(3): the phased contrast Delta_ph = I_AA/2 for every model in A_add and every cis-only model	261	PhantomEpistasis.thm3_phase_contrast	PROVED	For chromosome-local additive (and cis-only) models.
+Theorem 3(3), eq. (switch): Bayes switch-error attenuation of the called-phase contrast	261-264;270	PhantomEpistasis.thm3_switch_error	PROVED	For chromosome-local additive (and cis-only) models; the called phase depends on the states only through the true phase.
+Theorem 3(3): the attenuation prefactor is at most 1 - 2 p_sw, with equality iff theta = 1/2 or p_sw = 0	265;270	PhantomEpistasis.thm3_switch_prefactor	PROVED	
+Theorem 4(1), eq. (W-dom): squared-distance identities of the dominance architecture	276-289;322	PhantomEpistasis.thm4_W_dom	PROVED	
+Theorem 4(2): the invariants share a uniform sign on +K_quad(theta) and -K_quad(theta)	290	PhantomEpistasis.thm4_uniform_sign	PROVED	
+Theorem 4(2), eq. (gram) and Euler's quadrilateral inequality on K_quad(theta)	290-298;303;322	PhantomEpistasis.thm4_gram	PROVED	
+Theorem 4(2): single-locus (K = 1) realizability requires rank(G) <= 1	299;322	PhantomEpistasis.thm4_gram_single	PROVED	
+Theorem 4(2), converse: every uniform-sign vector satisfying (gram) is realized by at most three same-sign dominant variants	299;322	PhantomEpistasis.thm4_gram_converse	PROVED	
+Theorem 4(2): every mean vector with W(mu) in K_quad(theta) is realized by at most four variants (three dominant plus one additive)	299;322	PhantomEpistasis.thm4_realize_mean	PROVED	
+Theorem 4(2): condition (gram) implies the triangle bounds behind (triangle) and Euler's inequality	299-303	PhantomEpistasis.thm4_gram_implies	PROVED	
+Theorem 4(2), eq. (triangle): the min-path quadrilateral bound	299-302	PhantomEpistasis.thm4_quadrilateral	PROVED	
+Theorem 4(2), eq. (euler-half) and its sign	303-307	PhantomEpistasis.thm4_euler_half	PROVED	
+Theorem 4(2): pure diploid G1G2 epistasis with D != 0 and beta_AA != 0 lies strictly outside K_quad(theta)	307	PhantomEpistasis.thm4_pure_outside	PROVED	
+Theorem 4(3): the K = 2 unadjusted rhombus	310	PhantomEpistasis.thm4_rhombus	PROVED	
+Theorem 4(3): the K = 3 phase- and Delta_Var-blind construction	311;324	PhantomEpistasis.thm4_K3	PROVED	
+Theorem 4(3), eq. (k4-id): the K = 4 pointwise identity on all ten diplotypes	312-316;324	PhantomEpistasis.thm4_K4_identity	PROVED	
+Theorem 5B(1), eq. (SW5): singularity cancellation	340-343;360	PhantomEpistasis.thm5B_SW5	PROVED	
+Theorem 5B(1): S_W5 <= 1/4 on the simplex with equality exactly at the two complete-LD points	342-344;360	PhantomEpistasis.thm5B_SW5_bound	PROVED	On the closed simplex, for the closed form 4D^2/((p00 + p11)^2 + (p01 + p10)^2) (S_W5 itself on the interior, thm5B_SW5).
+Theorem 5B(1): the equal-MAF symmetric slice r^2/(2(1 + r^2)), increasing to 1/4	344	PhantomEpistasis.thm5B_SW5_slice	PROVED	
+Theorem 5B(2), eq. (Squad-sym): the closed form of S_quad on the equal-MAF four-haplotype slice	345-348;362-364	PhantomEpistasis.thm5B_Squad_slice	PROVED	
+Theorem 5B(2): the cubic peak r*, its numerical values and the ratio 2.788	345-349;354	PhantomEpistasis.thm5B_Squad_slice_peak	PROVED	
+Theorem 5B(3), eq. (Squad-global): the global analytical upper bound 1/64	350-353;366-368	PhantomEpistasis.thm5B_Squad_global	PROVED	For every interior p (all cell probabilities positive).
+Theorem 5B(3): the supremum 1/64 is approached continuously from the interior; the 16x penalty	354;372	PhantomEpistasis.thm5B_Squad_sup	PROVED	
+Theorem 5B(3): the supremum 1/64 is attained only as a boundary supremum, uniquely up to allele relabeling at (1/2,1/4,1/4,0)	354;370	PhantomEpistasis.thm5B_Squad_unique	PROVED	Every limiting maximizer is one of the four relabelings: every convergent sequence of interior distributions along which S_quad -> 1/64 converges to one of them (one approaching path: thm5B_Squad_sup; the other three relabelings by symmetry, not stated in Lean).
+Theorem 5B(4): the D = 0 variance-channel constants 16 and 32/3 and the non-centralities	355;374	PhantomEpistasis.thm5B_variance_channel	PROVED	The equal-frequency arithmetic of the constants only.
+Theorem 6(1)-(2): identifiability of beta_AA in every ancestry with D_a != 0; positive summed W5 non-centrality; W5 = 0 for untagged additive architectures	379-384;388	PhantomEpistasis.thm6_multi_ancestry	PROVED	Positive weights; positivity needs at least one ancestry with D_a != 0.
+Theorem 6(1), parenthetical: positive summed S_quad non-centrality under ancestry-specific dominance cones	382	PhantomEpistasis.thm6_Squad_pos	PROVED	Positive weights; positivity needs at least one ancestry with D_a != 0.
+Theorem 5A: the orthogonal delta-method variance decomposition of the EM-plug-in W5 estimator	329-335		not formalized	Asymptotic distribution theory (o(1/N) remainders, unphased Fisher information) is not formalized here.
+Theorem 5B, preamble: local Pitman alternatives beta_AA = delta/sqrt(N) and V_theta = O(1/N^2)	338		not formalized	Asymptotic statements; the rows of Theorem 5B use the normalized forms N V_pheno/sigma^2 and Sigma_W = L diag(1/P) L^T with n_g/N = P_g.
+Theorem 5B(4): the Gaussian-null variance reference and the asymptotic non-centrality laws	355;374		not formalized	Only the constants are formalized (thm5B_variance_channel).
+Theorem 4(2): that condition (gram) strictly implies (triangle) and Euler's inequality (strictness)	299		not formalized	The implication itself is formalized (thm4_gram_implies).
+Theorem 2B(1), scope note: the heterozygosity factor 1 - f_h and the O(F) perturbations of Theorems 3 and 4	232		not formalized	The corner variance identity is formalized (thm2B_inbred_corner_variance).
+Theorem 2A(2): finite-sample power is governed by Theorem 5B	221		NOT COUNTED	Route words; no mathematical claim.
+Sections 3-7: simulations, 1000 Genomes, Geuvadis, APOBEC3A/B and outbred-mouse analyses	391-579		NOT COUNTED	Run outputs and data analyses, not mathematical claims of the theory.
