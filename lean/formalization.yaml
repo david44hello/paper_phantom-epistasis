@@ -1,0 +1,461 @@
+version: v0.4
+project:
+  name: >-
+    Phantom epistasis: which two-locus genotype patterns untagged variants can produce
+  description: >-
+    88 compared theorems on the nine genotype means and variances of a trait at two genetic markers, under
+    two-locus Hardy-Weinberg equilibrium with positive haplotype frequencies. The strongest results stand in (4)
+    and (6): the cone of untagged dominance of one sign with its converse, examples in which three or four
+    untagged variants match a pure interaction, and the suprema 1/4 and 1/64 of the constants S_W5 and S_quad.
+    (1) The nine means of a model with untagged
+    additive variants, each depending on its own chromosome, form exactly a four-dimensional subspace given by five
+    linear equations, and one untagged variant realizes each point of it. (2) A pure interaction beta_AA G1 G2 with
+    beta_AA not 0 lies outside this subspace exactly if the linkage disequilibrium D is not 0. Inbreeding with F in
+    [0, 1) keeps additive models in the subspace, and mixtures of subpopulations without genetic effects obey an
+    explicit bound. (3) For additive models
+    with a residual of mean 0 and constant variance given both haplotypes and all untagged alleles, the double-heterozygote
+    variance minus a weighted mean of the corner variances is theta(1-theta) I_AA^2/4. (4) Untagged dominance of one sign gives a
+    cone described by a 3 x 3 positive semidefinite matrix, with a converse with at most three variants. A pure
+    interaction with D and beta_AA not 0 lies outside. With both signs, three variants match -G1 G2 in genotype means, phased means
+    and the variance contrast, and four match G1 G2 with probability one. (5) Given that no genotype
+    cell is empty, the variance of the estimated fifth invariant splits into a noise part and a phase part, exactly
+    for every estimate that is a function of the genotype counts, and with an error o(1/N) at the expected counts
+    for the maximum-likelihood estimate. N times the variance of the estimated phase probability tends to the value given by
+    the Fisher information of the unphased genotype. (6) For a pure interaction with beta_AA = delta/sqrt(N) and equal cell
+    variances sigma^2 > 0 the non-centrality of the estimated fifth invariant tends to (delta/sigma)^2 S_W5. The constants S_W5
+    and S_quad have the suprema 1/4 and 1/64. At allele frequencies 1/2 and D = 0 the variance contrast has the asymptotic
+    non-centrality N (I_AA/sigma)^4/4096, for additive models with N^(1/4) I_AA convergent, cell variances tending to sigma^2 > 0
+    and fourth-moment excess tending to 0. (7) If several ancestries have the same pure interaction, each one with D not 0
+    determines beta_AA. The finite sums of the model are proved to be the conditional moments of a random trait on any
+    probability space, if its residual has mean 0 and, for the variances, constant variance given both chromosomes. No result of
+    others is a hypothesis.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.ST, math.PR, q-bio.GN]
+  msc2020: [62P10, 92D10, 62F12, 15B48]
+sources:
+- title: "Five Equations Unmask Phantom Gene Interactions Without DNA Sequencing"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25327477"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25327477
+  relationship: formalizes
+  note: >-
+    Preprint, December 2026. The formalization covers the theorems of Section 2. WHAT_TO_READ.md lists what is not
+    formalized.
+related_formalizations: []
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: PhantomEpistasisChallenge
+  solution_module: PhantomEpistasisSolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Phantom epistasis at two genetic markers
+  abstract: >-
+    Machine-checked proofs of the theorems of Section 2 of the source paper, on what unphased genotypes at two markers
+    say about gene interaction: the four-dimensional subspace of additive models, the effect of inbreeding and
+    mixtures, a variance contrast for linkage equilibrium, the positive semidefinite cone of untagged dominance with
+    its converse and its limits, the variance of the estimated invariant with the Fisher information of the phase
+    probability, the suprema 1/4 and 1/64 of the two constants S_W5 and S_quad, and the use of several ancestries. No result of others is
+    assumed.
+status:
+  scope: >-
+    The 88 compared theorems are the proved parts of Theorems 1, 2A, 2B, 3, 4, 5A, 5B and 6 of the paper and the
+    link between their finite sums and a random trait. Theorem 5A is proved for a maximum of the likelihood of the
+    unphased genotype counts, given that no genotype cell is empty. Not formalized are that fewer untagged variants than in the
+    constructions of Theorem 4(3) are not enough, that the EM iteration reaches a maximum of the likelihood, the
+    test statistic that belongs to S_quad and its non-centrality, and limit laws of the test statistics. The simulations, the data and the statistical procedures of the paper are outside the
+    scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Some conditions are more precise than in the first version of the paper: in Theorem 5A the variances are
+    conditional on no empty genotype cell, the estimate is a maximum of the likelihood, and the noise part is taken at the
+    expected counts. In Theorem 5B the local alternatives are pure G1 G2 interactions, and in part (4) the
+    fourth-moment excess tends to 0 by assumption. In Theorem 2A(2) beta_AA is not 0. In Theorem 6(1) one ancestry with
+    D not 0 has positive weight. AUDIT_NOTES.md explains them, and CLAIM_MAP.tsv lists the conditions of each
+    theorem.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: PhantomEpistasis
+  statements:
+  - source: "Section 2.1, eq. (theta): theta is the cis-phase probability of double heterozygotes, theta in (0, 1), 1 - 2 theta = -D/(p00 p11 + p01 p10). All four haplotype frequencies positive."
+    lean: PhantomEpistasis.setup_theta
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Sections 2.1 and 2.2, model: two independent chromosomes with a given law exist. All four haplotype frequencies positive. The law of a haplotype and a finite untagged state is arbitrary."
+    lean: PhantomEpistasis.trait_model_exists
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1, model: the cell means of a random trait are the finite sums of the other theorems. All four haplotype frequencies positive. Integrable trait on any probability space, residual with mean 0 given (G1, G2). Every genotype cell has the positive probability P_g."
+    lean: PhantomEpistasis.trait_cell_mean
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorems 1(3), 3(3) and 4, model: conditional means given a diplotype or a phase. Integrable trait, residual with mean 0 given both haplotypes and all untagged alleles, an event of the two haplotypes with positive probability."
+    lean: PhantomEpistasis.trait_event_mean
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3, eq. (exog), model: conditional means and variances given an event of the two haplotypes. Trait with finite second moment, residual with mean 0 and constant variance given both haplotypes and all untagged alleles, an event with positive probability."
+    lean: PhantomEpistasis.trait_moments
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(1), model: the cell variances of a random trait are the finite sums of the other theorems. All four haplotype frequencies positive. As above, for one genotype cell."
+    lean: PhantomEpistasis.trait_cell_variance
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(3), model: the mean given the called phase is the finite sum of the other theorems. All four haplotype frequencies positive. Integrable trait, residual with mean 0 given both haplotypes and all untagged alleles. The called phase is independent of the trait given the true phase, with switch error p_sw in [0, 1/2) in both phases."
+    lean: PhantomEpistasis.trait_called_mean
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), model: cell probabilities and cell means under inbreeding. All four haplotype frequencies positive. F in [0, 1). Integrable trait, residual with mean 0 given (G1, G2). The two chromosomes have the joint law of homogeneous Wright inbreeding."
+    lean: PhantomEpistasis.trait_inbred_mean
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), scope note, model: cell variances under inbreeding. All four haplotype frequencies positive. As above, with a residual as in eq. (exog)."
+    lean: PhantomEpistasis.trait_inbred_variance
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(2), model: posterior weights and cell means of a mixture. Subpopulation label with positive weights, haplotypes that are independent draws given the label, a trait whose mean given label and genotype is the baseline mean of the label. Every cell has positive probability."
+    lean: PhantomEpistasis.trait_mixture_mean
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorems 5A and 5B, model: the law of (genotype cell, trait value) that the sample theorems use. All four haplotype frequencies positive. Trait with finite second moment. All finite moments carry over."
+    lean: PhantomEpistasis.trait_law
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1, proof: the nine cell means are the haplotype map of a_h. All four haplotype frequencies positive. Any chromosome-local additive model with a finite untagged state."
+    lean: PhantomEpistasis.thm1_cell_means
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(1): a nine-genotype mean vector arises from some architecture in A_add if and only if it lies in L_add(theta). All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm1_exact_subspace
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(1): L_add(theta) has dimension four. For every real theta."
+    lean: PhantomEpistasis.thm1_dim
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1, proof of (2): independent Bernoulli alleles form a chromosome-local law with conditional allele frequencies q. p_h at least 0 and q in [0, 1]. The conditional frequency is q where p_h > 0."
+    lean: PhantomEpistasis.bernoulliLaw_spec
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(2): every vector of L_add(theta) is realized by one binary untagged additive variant with beta_U >= 0 and q_h in [0, 1]. All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm1_single_variant
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(3): a cis-only model has diplotype means c_h + c_h', lies in L_add(theta), and I_AA = 2(c00 + c11 - c01 - c10). All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm1_cis_only
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(3): the cis-only model shares its ordered-diplotype means with one additive variant. All four haplotype frequencies positive. For c_max > c_min."
+    lean: PhantomEpistasis.thm1_cis_single_variant
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(3): the cis-product interaction equals in diplotype means one additive allele confined to haplotype 11. All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm1_cis_product
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 1(3): I_AA takes every real value on L_add(theta). For every real theta."
+    lean: PhantomEpistasis.thm1_IAA_arbitrary
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2A, eq. (saturated): the nine parameters describe every mean vector in exactly one way. None."
+    lean: PhantomEpistasis.thm2A_saturated_unique
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2A, eq. (W-saturated): the five invariants under the saturated parameterization. None."
+    lean: PhantomEpistasis.thm2A_W_saturated
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2A(1), eq. (W5-tilde): the direct-dominance-immune contrast, and that it vanishes on L_add(theta). None."
+    lean: PhantomEpistasis.thm2A_W5tilde
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2A(2), eq. (W5-pure): pure diploid G1G2 epistasis. All four haplotype frequencies positive. Outside L_add(theta) for D and beta_AA not 0."
+    lean: PhantomEpistasis.thm2A_pure
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1): inbreeding leaves the cell means of additive models and theta unchanged, and W(theta) = 0. All four haplotype frequencies positive. F in [0, 1)."
+    lean: PhantomEpistasis.thm2B_inbreeding_invariance
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1): the diplotype probabilities under inbreeding are nonnegative and sum to 1. All four haplotype frequencies positive. Every valid F, also negative ones."
+    lean: PhantomEpistasis.thm2B_inbred_law
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), eq. (em-fixed): p is a fixed point of the population HWE-EM step. All four haplotype frequencies positive. Every valid F, also negative ones."
+    lean: PhantomEpistasis.thm2B_em_fixed_point
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), scope note: the corner variance sigma_eps^2 + 2(1 + f_h) v_h. All four haplotype frequencies positive. F in [0, 1), f_h = F/((1 - F) p_h + F)."
+    lean: PhantomEpistasis.thm2B_inbred_corner_variance
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), scope note: the factor 1 - f_h for the heterozygosity of an untagged allele at a corner. All four haplotype frequencies positive. F in [0, 1)."
+    lean: PhantomEpistasis.thm2B_inbred_heterozygosity
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), scope note: the variance contrast of Theorem 3 changes by O(F). All four haplotype frequencies positive. F in [0, 1). The bound is F times the sum of v_h/p_h."
+    lean: PhantomEpistasis.thm2B_inbred_dVar
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(1), scope note: the invariants of Theorem 4 change by O(F). All four haplotype frequencies positive. F in [0, 1). The bound is F times the sum of |d_k| times the sum of 1/p_h."
+    lean: PhantomEpistasis.thm2B_inbred_domW
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(2), eq. (wahlund): the haplotype-level Wahlund bound and the l1 norms 4 and 2. Zero genetic effect inside each subpopulation. Positive weights with sum 1, every genotype cell with positive pooled probability, theta in [0, 1]."
+    lean: PhantomEpistasis.thm2B_wahlund_bound
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 2B(2): the equal-MAF mixture has pooled W1 = -32/455. None."
+    lean: PhantomEpistasis.thm2B_wahlund_example
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(1), eq. (dvar): the variance identity and the four edge variances. All four haplotype frequencies positive. Additive or cis-only model with eq. (exog)."
+    lean: PhantomEpistasis.thm3_variance_identity
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(1) and 3(3): pure diploid epistasis has no variance contrast and no phase contrast. All four haplotype frequencies positive. A residual of constant variance."
+    lean: PhantomEpistasis.thm3_pure_diploid
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(2): mean-variance complementarity, maximum I_AA^2/16 at theta = 1/2. The maximum is unique for I_AA not 0."
+    lean: PhantomEpistasis.thm3_complementarity
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(3): the phased contrast is I_AA/2. All four haplotype frequencies positive. Additive or cis-only model."
+    lean: PhantomEpistasis.thm3_phase_contrast
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(3), eq. (switch): switch-error attenuation. All four haplotype frequencies positive. p_sw in [0, 1/2). Additive or cis-only model. The called phase depends on the states through the true phase only and is independent of the residual given the states."
+    lean: PhantomEpistasis.thm3_switch_error
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(3): the attenuation factor is at most 1 - 2 p_sw, with equality only for theta = 1/2 or p_sw = 0. theta in (0, 1), p_sw in [0, 1/2)."
+    lean: PhantomEpistasis.thm3_switch_prefactor
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 3(3): the attenuation is strictly worse the farther theta is from 1/2. theta in (0, 1), p_sw in (0, 1/2)."
+    lean: PhantomEpistasis.thm3_switch_monotone
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(1), eq. (W-dom): squared-distance identities. All four haplotype frequencies positive. Any chromosome-local law of the K alleles."
+    lean: PhantomEpistasis.thm4_W_dom
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): the invariants have one sign on each half of the cone. theta in [0, 1]."
+    lean: PhantomEpistasis.thm4_uniform_sign
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2), eq. (gram), and the quadrilateral inequality of Euler on the cone. theta in [0, 1]."
+    lean: PhantomEpistasis.thm4_gram
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): one variant gives a Gram matrix of rank at most 1. theta in [0, 1], q in [0, 1]."
+    lean: PhantomEpistasis.thm4_gram_single
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2), converse: every vector of one sign with eq. (gram) comes from at most three dominant variants of one sign. theta in [0, 1]."
+    lean: PhantomEpistasis.thm4_gram_converse
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): every mean vector with invariants in the cone comes from at most four variants. All four haplotype frequencies positive. Three dominant variants of one sign and one additive variant."
+    lean: PhantomEpistasis.thm4_realize_mean
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): eq. (gram) implies the triangle bounds and the inequality of Euler. Nonnegative squared lengths."
+    lean: PhantomEpistasis.thm4_gram_implies
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2), eq. (triangle): the min-path bound on the cone. theta in [0, 1]."
+    lean: PhantomEpistasis.thm4_quadrilateral
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): eq. (gram) is strictly stronger than eq. (triangle). One example at theta = 1/2."
+    lean: PhantomEpistasis.thm4_triangle_not_gram
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): eq. (gram) is strictly stronger than the inequality of Euler. One example for every theta in (0, 1)."
+    lean: PhantomEpistasis.thm4_euler_not_gram
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2), eq. (euler-half) and its sign. All four haplotype frequencies positive. theta = 1/2."
+    lean: PhantomEpistasis.thm4_euler_half
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): pure diploid epistasis lies outside the cone. All four haplotype frequencies positive. D and beta_AA not 0."
+    lean: PhantomEpistasis.thm4_pure_outside
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(2): pure diploid epistasis differs from every untagged dominance model of one sign. All four haplotype frequencies positive. D and beta_AA not 0. Includes every single variant."
+    lean: PhantomEpistasis.thm4_separation
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(3): the K = 2 rhombus. All four haplotype frequencies positive. d > 0, independent Bernoulli alleles."
+    lean: PhantomEpistasis.thm4_rhombus
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(3): the K = 3 construction. All four haplotype frequencies positive. Independent Bernoulli alleles."
+    lean: PhantomEpistasis.thm4_K3
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(3), eq. (k4-id): the pointwise identity on all diplotypes. None."
+    lean: PhantomEpistasis.thm4_K4_identity
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(3): for every K >= 4 some untagged dominance model equals G1G2 with probability one. All four haplotype frequencies positive. Dominance deviations of any sign, alleles that are functions of the haplotype."
+    lean: PhantomEpistasis.thm4_K4_pointwise
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 4(3): with the same noise the two models have the same joint law of haplotypes and trait. All four haplotype frequencies positive. K = 4. So no test that looks at haplotypes, untagged alleles and trait can tell them apart."
+    lean: PhantomEpistasis.thm4_K4_same_law
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A: given the counts, the cell means are unbiased and uncorrelated with the estimate of theta, and the variance is V_pheno. N independent individuals with one law of (genotype cell, trait value), finite second moment of the trait. Every genotype cell has positive probability. All counts positive. Any estimate that is a function of the counts."
+    lean: PhantomEpistasis.thm5A_given_counts
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A: the exact variance decomposition, without a remainder. N independent individuals with one law of (genotype cell, trait value), finite second moment of the trait. Every genotype cell has positive probability. N >= 9, given that no cell is empty. Any estimate that is a function of the counts. V_pheno is averaged over the counts."
+    lean: PhantomEpistasis.thm5A_exact
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A: the maximum-likelihood estimate exists and is a fixed point of the HWE-EM step. Existence for all counts. Positive frequencies and the fixed point if no cell is empty."
+    lean: PhantomEpistasis.thm5A_max_likelihood
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A: the mean squared error of the estimate of theta is O(1/N). All four haplotype frequencies positive. For any choice of a maximum-likelihood estimate for each vector of genotype counts. Given that no cell is empty, one constant for all N >= 9 and all laws of the trait."
+    lean: PhantomEpistasis.thm5A_theta_rate
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A, eq. (var-decomp): Var(W5-hat) = V_pheno + (I_AA^2/4) Var(theta-hat) + o(1/N). All four haplotype frequencies positive. N independent individuals with one law of (genotype cell, trait value), finite second moment of the trait. For any choice of a maximum-likelihood estimate for each vector of genotype counts. Given that no cell is empty. V_pheno at the expected counts N P_g."
+    lean: PhantomEpistasis.thm5A_expansion
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A: Var(theta-hat) = grad^T I^(-1) grad / N + o(1/N), with the 3 x 3 Fisher information of the unphased genotype. All four haplotype frequencies positive. For any choice of a maximum-likelihood estimate for each vector of genotype counts. Given that no cell is empty. The Fisher matrix is positive definite."
+    lean: PhantomEpistasis.thm5A_fisher
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5A: a closed form of grad^T I^(-1) grad. All four haplotype frequencies positive. The first version of the paper does not print this form."
+    lean: PhantomEpistasis.thm5A_fisher_closed_form
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B: sigma^2 Sigma_W/N is the covariance matrix of the five estimated invariants at n_g = N P_g. N independent individuals with one law of (genotype cell, trait value), finite second moment of the trait. Every genotype cell has positive probability. Equal cell variances sigma^2, given positive counts. For any fixed theta the covariance matrix is sigma^2 L(theta) diag(1/n_g) L(theta)^T, and at theta = theta(p) this is the matrix named here."
+    lean: PhantomEpistasis.thm5B_covariance
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B, first lines: V_theta = O(1/N^2), and the non-centrality of W5 tends to (delta/sigma)^2 S_W5. All four haplotype frequencies positive. Pure G1G2 epistasis with beta_AA = delta/sqrt(N), equal cell variances sigma^2 > 0, finite second moments. For any choice of a maximum-likelihood estimate for each vector of genotype counts. Given that no cell is empty."
+    lean: PhantomEpistasis.thm5B_local_alternatives
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(1), eq. (SW5): singularity cancellation. All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm5B_SW5
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(1): the closed form is at most 1/4, with equality exactly at the two complete-LD points. On the closed simplex, for the closed form."
+    lean: PhantomEpistasis.thm5B_SW5_bound
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(1): the supremum of S_W5 is 1/4, and its closed form is continuous on the closed simplex. Supremum over positive haplotype frequencies."
+    lean: PhantomEpistasis.thm5B_SW5_sup
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(1): the equal-MAF symmetric slice. r in (-1, 1)."
+    lean: PhantomEpistasis.thm5B_SW5_slice
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B: Sigma_W is positive definite, and the minimum that defines S_quad is attained. All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm5B_Squad_attained
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(2), eq. (Squad-sym): the closed form of S_quad on the equal-MAF slice, and 0 at r = 0. r in (0, 1)."
+    lean: PhantomEpistasis.thm5B_Squad_slice
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(2): the unique peak of the closed form and its numerical values. Bounds with seven digits for r*, r*^2 and the peak value. 1/64 is about 2.788 times the peak."
+    lean: PhantomEpistasis.thm5B_Squad_slice_peak
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(2): S_quad tends to 0 on the slice as r tends to 1. From below."
+    lean: PhantomEpistasis.thm5B_Squad_slice_limit
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(3), eq. (Squad-global): the global bound 1/64. All four haplotype frequencies positive."
+    lean: PhantomEpistasis.thm5B_Squad_global
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(3): the supremum 1/64, approached from the interior, and the ratio 16. Supremum over positive haplotype frequencies."
+    lean: PhantomEpistasis.thm5B_Squad_sup
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(3): every limit point of a maximizing sequence is one of the four allele relabelings of (1/2, 1/4, 1/4, 0). For convergent sequences of positive haplotype frequencies. The simplex is compact, so every sequence has convergent subsequences."
+    lean: PhantomEpistasis.thm5B_Squad_unique
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(3): allele frequencies, D, r^2, |D'| and theta at the point (1/2, 1/4, 1/4, 0). None."
+    lean: PhantomEpistasis.thm5B_pstar
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(4): the constants 16 and 32/3 and the values N (I_AA/sigma)^4/4096 and 3 N (I_AA/sigma)^4/8192. Arithmetic at allele frequencies 1/2 and D = 0. The limit theorems stand below."
+    lean: PhantomEpistasis.thm5B_variance_channel
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(4): mean and variance of the sample variances. N independent individuals with one law of (genotype cell, trait value), finite fourth moment of the trait. Every genotype cell has positive probability. Given counts of at least 2."
+    lean: PhantomEpistasis.thm5B_sample_variance
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(4): the Gaussian reference Var(s_g^2) = 2 sigma^4/(n_g - 1). As above, for a normal law of the trait in the cell."
+    lean: PhantomEpistasis.thm5B_normal_cell
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(4): the variance channel has the asymptotic non-centrality N (I_AA/sigma)^4/4096. Additive models at allele frequencies 1/2 and D = 0 with N^(1/4) I_AA convergent, cell variances tending to sigma^2 > 0, fourth-moment excess tending to 0, given counts with n_g/N tending to P_g."
+    lean: PhantomEpistasis.thm5B_variance_channel_law
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 5B(4): with the pooled baseline the asymptotic non-centrality is 3 N (I_AA/sigma)^4/8192. As above, with equal variances of the eight cells other than (1, 1)."
+    lean: PhantomEpistasis.thm5B_pooled_channel_law
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 6: beta_AA is identified in every ancestry with D_a not 0, the sum of the constants S_W5 is positive, and additive models have W5 = 0. All four haplotype frequencies positive. The same pure interaction beta_AA G1G2 in all ancestries, without dominance. Positive weights. Positivity needs one ancestry with D_a not 0."
+    lean: PhantomEpistasis.thm6_multi_ancestry
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 6(2): two ancestries have equal quotients W5/(1 - 2 theta). All four haplotype frequencies positive. The same pure interaction beta_AA G1G2 in all ancestries, without dominance. D_a and D_b not 0."
+    lean: PhantomEpistasis.thm6_two_ancestries
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 6(1): the sum of the constants S_quad is positive. All four haplotype frequencies positive. Positive weights, one ancestry with D_a not 0. S_quad itself is never negative."
+    lean: PhantomEpistasis.thm6_Squad_pos
+    module: PhantomEpistasisChallenge
+    status: proved
+  - source: "Theorem 6(1): the summed non-centralities are positive. All four haplotype frequencies positive. N_tot > 0, weights at least 0, beta_AA not 0, and one ancestry with D_a not 0 and positive weight. Each ancestry has its own noise."
+    lean: PhantomEpistasis.thm6_noncentrality_pos
+    module: PhantomEpistasisChallenge
+    status: proved
