@@ -6,7 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
-public import PhantomEpistasis.Defs.Population
+public import PhantomEpistasis.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 public noncomputable section

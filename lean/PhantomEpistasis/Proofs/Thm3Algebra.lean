@@ -1,7 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PhantomEpistasis.Defs.Model
+public import PhantomEpistasis.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith

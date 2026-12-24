@@ -1,66 +1,70 @@
 # What to read
 
-This folder proves in Lean 4, with Lean's mathematical library (Mathlib), the main finite-model results of Theorems 1, 2A, 2B, 3, 4, 5B and 6 of Section 2 of the paper on phantom epistasis, with the omissions listed below. The definitions are in [PhantomEpistasis/Defs/Model.lean](PhantomEpistasis/Defs/Model.lean), [PhantomEpistasis/Defs/Population.lean](PhantomEpistasis/Defs/Population.lean) and [PhantomEpistasis/Defs/Cone.lean](PhantomEpistasis/Defs/Cone.lean), and the statements in [PhantomEpistasis/Paper/Statements.lean](PhantomEpistasis/Paper/Statements.lean). [CLAIM_MAP.tsv](CLAIM_MAP.tsv) maps the results considered here: the Lean theorem for each formalized claim, or what lies outside the formalization and why.
+This guide explains what the Lean files prove about *Five Equations Unmask Phantom Gene Interactions Without DNA Sequencing* and where to look.
 
-Every theorem below is proved from Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). No other axiom and no cited result is assumed.
+## The short version
+
+1. All definitions that the statements use are in one file, `PhantomEpistasis/Defs.lean`. All statements are in `PhantomEpistasis/Paper/Statements.lean`, in the order of the paper.
+2. The statements are repeated in `PhantomEpistasisChallenge.lean`, after the definitions, with open proofs. The library proves them under the same names. To trust the statements, read this one file. Lean checks the rest.
+3. Theorems 1, 2A, 2B, 3, 4, 5A, 5B and 6 are proved, with the exceptions under "What is not here". There are 88 statements, and all of them are compared.
+4. No result of others is assumed, and there is no custom axiom.
 
 ## The model
 
-The paper's two-locus diploid model is stated in finite form. A chromosome carries a tag haplotype `h ∈ {00, 01, 10, 11}` and an untagged state `ω` in a finite set, with a joint law `ν(h, ω)` whose tag marginal is the haplotype distribution `p`. The two chromosomes of an individual are independent and identically distributed (two-locus Hardy–Weinberg equilibrium and chromosome locality). The genotype `(G₁, G₂)` is the pair of allele counts. A model gives `y`, the conditional mean of the trait's genetic contribution given both chromosomes' full states. For the cell means (Theorems 1, 2 and 4) the residual only needs conditional mean zero given the genotype, so the nine cell means are finite weighted averages of `y`. For the variance results (Theorem 3 and the variance parts of Theorems 2B and 4) the residual has conditional mean zero and constant variance `σ_ε²` given the states, as in the paper's display (exog). Every conditional mean and variance is a finite sum.
+A chromosome carries a tag haplotype `h` (00, 01, 10 or 11) and an untagged state `ω` in a finite set. Its law `ν h ω` has the haplotype frequencies `p`. The two chromosomes of an individual are independent and have the same law. The genotype $(G_1,G_2)$ counts the alleles. A model gives the genetic value `y` as a function of both chromosomes.
 
-- `cellMean ν y g` and `cellVar ν y σε2 g` are the cell means and variances; `condExp` and `condVar` are conditional moments on an event of ordered diplotypes (for example the cis and trans double heterozygotes).
-- `W1`–`W4`, `W5 θ`, `IAA` are the five linear invariants and the corner contrast of Section 2.1; `Lmap θ` is `L(θ)`, `Ladd θ` its kernel `L_add(θ)`, and `theta p = p₀₀p₁₁/(p₀₀p₁₁ + p₀₁p₁₀)`.
-- `untaggedAdd β` is the untagged additive architecture of the class `A_add`; `domValue μ₀ a d` the dominance architecture; `bernoulliLaw p q` independent Bernoulli untagged alleles with conditional frequencies `q`.
-- `KquadPlus θ` is the set of invariant vectors `domW θ q d` of finitely many dominant variants with `q ∈ [0, 1]` and `d ≥ 0`; `Kquad θ` is it together with its negative.
-- `SigmaW p = L(θ) diag(1/P_g) L(θ)ᵀ`, `Squad p` the minimum (infimum) over `Kquad` of `(v − w)ᵀ Σ_W⁻¹ (v − w)` with `v = (0, 0, 0, 0, 1 − 2θ)`, `VphenoN p` and `SW5 p` the normalized forms of Theorem 5B, with cell counts `n_g = N P_g`.
+- **Finite sums.** `cellMean`, `cellVar`, `condExp` and `condVar` are conditional means and variances, written as finite sums. `trait_cell_mean`, `trait_event_mean`, `trait_moments` and `trait_cell_variance` prove that a random trait on any probability space has these moments, if its residual has mean 0 and, for the variances, constant variance given both chromosomes. `trait_called_mean`, `trait_inbred_mean`, `trait_inbred_variance` and `trait_mixture_mean` do the same for switch errors, inbreeding and mixtures.
+- **Invariants.** `W1` to `W4`, `W5 θ` and `IAA` are the five invariants and the corner contrast. `theta p` is the phase probability $p_{00}p_{11}/(p_{00}p_{11}+p_{01}p_{10})$, `Ladd θ` the four-dimensional subspace.
+- **Dominance cone.** `Kquad θ` is the set of invariant vectors of finitely many dominant variants of one sign. `Squad p` and `SW5 p` are the constants of Theorem 5B.
+- **Sample.** `N` independent individuals, each with a genotype cell and a trait value. `count`, `sampleMean` and `sampleVar` are the usual statistics. `IsMaxLikelihood n p` says that `p` maximizes the likelihood of the unphased counts `n`. `trait_law` connects a random trait with the law of one individual.
 
-The quantities of Theorem 5B that need positive cell probabilities (`Σ_W`, `S_W₅`, `S_quad`) are stated for haplotype distributions in the open simplex; the bound `S_W₅ ≤ 1/4` is also stated for its closed form on the closed simplex.
+## The main theorems
 
-## Proved
+| Paper | Lean | File in `PhantomEpistasis/Proofs` |
+| --- | --- | --- |
+| Section 2.1 | `setup_theta` | `CellMeans` |
+| The model as a random trait | `trait_model_exists`, `trait_cell_mean`, `trait_event_mean`, `trait_moments`, `trait_cell_variance`, `trait_called_mean`, `trait_law`, `trait_inbred_mean`, `trait_inbred_variance`, `trait_mixture_mean` | `Trait`, `TraitMixtures` |
+| Theorem 1 (1) | `thm1_cell_means`, `thm1_exact_subspace`, `thm1_dim` | `CellMeans`, `Thm1` |
+| Theorem 1 (2) | `thm1_single_variant`, `bernoulliLaw_spec` | `Thm1`, `Bernoulli` |
+| Theorem 1 (3) | `thm1_cis_only`, `thm1_cis_single_variant`, `thm1_cis_product`, `thm1_IAA_arbitrary` | `Thm1` |
+| Theorem 2A | `thm2A_saturated_unique`, `thm2A_W_saturated`, `thm2A_W5tilde`, `thm2A_pure` | `Thm2`, `Details` |
+| Theorem 2B (1) | `thm2B_inbreeding_invariance`, `thm2B_inbred_law`, `thm2B_em_fixed_point`, `thm2B_inbred_corner_variance`, `thm2B_inbred_heterozygosity`, `thm2B_inbred_dVar`, `thm2B_inbred_domW` | `Thm2`, `Inbred` |
+| Theorem 2B (2) | `thm2B_wahlund_bound`, `thm2B_wahlund_example` | `Thm2` |
+| Theorem 3 (1) and (2) | `thm3_variance_identity`, `thm3_pure_diploid`, `thm3_complementarity` | `SecondMoment`, `Phase`, `Thm3Algebra` |
+| Theorem 3 (3) | `thm3_phase_contrast`, `thm3_switch_error`, `thm3_switch_prefactor`, `thm3_switch_monotone` | `Phase`, `Thm3Algebra`, `Details` |
+| Theorem 4 (1) | `thm4_W_dom` | `Dominance` |
+| Theorem 4 (2): the cone and its converse | `thm4_uniform_sign`, `thm4_gram`, `thm4_gram_single`, `thm4_gram_converse`, `thm4_realize_mean` | `Gram`, `Realize` |
+| Theorem 4 (2): weaker bounds | `thm4_gram_implies`, `thm4_quadrilateral`, `thm4_triangle_not_gram`, `thm4_euler_not_gram`, `thm4_euler_half` | `Gram`, `Details`, `Dominance` |
+| Theorem 4 (2): separation | `thm4_pure_outside`, `thm4_separation` | `Gram`, `Details` |
+| Theorem 4 (3) | `thm4_rhombus`, `thm4_K3`, `thm4_K4_identity`, `thm4_K4_pointwise`, `thm4_K4_same_law` | `Mixed`, `Details` |
+| Theorem 5A: the variance formula | `thm5A_given_counts`, `thm5A_exact`, `thm5A_expansion` | `Estimator`, `Expansion` |
+| Theorem 5A: the estimate of θ | `thm5A_max_likelihood`, `thm5A_theta_rate`, `thm5A_fisher`, `thm5A_fisher_closed_form` | `Likelihood`, `Fisher`, `FisherMatrix`, `CountLimits`, `Expansion` |
+| Theorem 5B: local alternatives | `thm5B_covariance`, `thm5B_local_alternatives` | `Estimator`, `Expansion` |
+| Theorem 5B (1) | `thm5B_SW5`, `thm5B_SW5_bound`, `thm5B_SW5_sup`, `thm5B_SW5_slice` | `AdditivePower`, `Details` |
+| Theorem 5B (2) | `thm5B_Squad_attained`, `thm5B_Squad_slice`, `thm5B_Squad_slice_peak`, `thm5B_Squad_slice_limit` | `Attained`, `Symmetric`, `AdditivePower`, `Details` |
+| Theorem 5B (3) | `thm5B_Squad_global`, `thm5B_Squad_sup`, `thm5B_Squad_unique`, `thm5B_pstar` | `Checkerboard`, `Boundary`, `Unique`, `Details` |
+| Theorem 5B (4) | `thm5B_variance_channel`, `thm5B_sample_variance`, `thm5B_normal_cell`, `thm5B_variance_channel_law`, `thm5B_pooled_channel_law` | `AdditivePower`, `SampleVariance`, `Channel` |
+| Theorem 6 | `thm6_multi_ancestry`, `thm6_two_ancestries`, `thm6_Squad_pos`, `thm6_noncentrality_pos` | `Ancestry`, `Separation`, `Details` |
 
-Section 2.1: `θ` is the cis-phase probability of double heterozygotes, `θ ∈ (0, 1)`, and `1 − 2θ = −D/(p₀₀p₁₁ + p₀₁p₁₀)` (`setup_theta`).
+`CLAIM_MAP.tsv` lists every claim with its Lean name and its conditions.
 
-Theorem 1:
+## Where the Lean proof differs from the paper
 
-- The cell means of a chromosome-local additive model are `2a_h` at the corners, `a_h + a_{h'}` on the edges and `θ(a₀₀ + a₁₁) + (1 − θ)(a₀₁ + a₁₀)` at `(1,1)` (`thm1_cell_means`).
-- (1) A nine-cell mean vector arises from some architecture in `A_add` (any `K ≥ 1`, any chromosome law) if and only if it lies in `L_add(θ)` (`thm1_exact_subspace`), and `L_add(θ)` has dimension 4 (`thm1_dim`).
-- (2) Every vector of `L_add(θ)` is realized by one binary untagged additive variant with `β_U ≥ 0` and `q_h ∈ [0, 1]` (`thm1_single_variant`; independent Bernoulli alleles form such a law, `bernoulliLaw_spec`).
-- (3) Cis-only models: diplotype means, membership in `L_add(θ)` and `I_AA` (`thm1_cis_only`); the matching single variant when `c_max > c_min` (`thm1_cis_single_variant`); the cis-product interaction (`thm1_cis_product`); `I_AA` takes every real value on `L_add(θ)` (`thm1_IAA_arbitrary`).
+1. **Theorem 4 (2), the converse.** The paper scales each coordinate by its range. The Lean proof scales by a number that is positive also for constant coordinates.
+2. **Theorem 5A, the estimate of θ.** No general theorem on maximum-likelihood estimates is used. The squared error of the estimate is at most a constant times the chi-square distance between the observed and the true cell frequencies, for every vector of counts. The EM equations then give the first-order term, with an error of at most a constant times the same distance if no cell is empty.
+3. **Theorem 5A, the variance.** Given all genotypes the trait values are independent. The law of total variance over the genotypes gives an exact formula (`thm5A_exact`), and the limit is taken in this formula.
+4. **Theorem 5B (2), the closed form.** A weighted residual attains the bound of the dual problem.
+5. **Theorem 5B (3), the limit.** A sum of squares certifies the contrast along the path $(\frac12-\varepsilon,\frac14,\frac14,\varepsilon)$.
+6. **Theorem 5B (4).** The variance of a sample variance is computed for any law with four moments. For a normal law the excess is 0.
 
-Theorem 2A: the five invariants under the saturated parameterization (`thm2A_W_saturated`); the direct-dominance-immune contrast and its vanishing on `L_add(θ)` (`thm2A_W5tilde`); pure diploid epistasis, `D = 0 ⟺ θ = ½`, and separation from `L_add(θ)` when `D ≠ 0` and `β_AA ≠ 0` (`thm2A_pure`).
+## What is not here
 
-Theorem 2B: under Wright inbreeding with `F ∈ [0, 1)` the cell means, the cis fraction and `W(θ_true) = 0` are unchanged (`thm2B_inbreeding_invariance`); for every valid `F` the diplotype probabilities are nonnegative and `p` is a fixed point of the HWE-EM step (`thm2B_em_fixed_point`); the inbred corner variance `σ_ε² + 2(1 + f_h)v_h` (`thm2B_inbred_corner_variance`); the haplotype-level Wahlund bound with `‖L₁‖₁ = ⋯ = ‖L₄‖₁ = 4`, `‖L₅(θ)‖₁ = 2` (`thm2B_wahlund_bound`); the equal-frequency example with pooled `W₁ = −32/455` (`thm2B_wahlund_example`).
+- That fewer variants cannot do what the constructions with $K=2$, $3$ and $4$ variants do in Theorem 4 (3). The constructions are proved.
+- That the EM iteration reaches a maximum of the likelihood. The theorems are about a maximum. If no genotype cell is empty, a maximum is a fixed point of the iteration.
+- Limit laws of the test statistics (normal or chi-square). The proved non-centralities are quotients of a squared mean and a variance.
+- The test statistic that belongs to $S_{\rm quad}$, and its non-centrality. $S_{\rm quad}$ is the constant as the paper defines it.
+- Theorem 5B (4) for every scaling $I_{AA}=O(N^{-1/4})$, as the first version of the paper has it. Proved is that it holds for additive or cis-only models with $N^{1/4}I_{AA}$ convergent.
+- That the two sums in Theorem 6 (1) are the non-centralities of the combined cohorts. Proved is that they are positive.
+- The simulations and data of Sections 3 to 7 and the procedures of the appendix.
 
-Theorem 3: the variance identity `Δ_Var(1,1) = θ(1 − θ)I_AA²/4` and the four edge identities (`thm3_variance_identity`); `Δ_Var(1,1) = 0` and `Δ_ph = 0` under pure diploid epistasis (`thm3_pure_diploid`); mean–variance complementarity (`thm3_complementarity`); for the chromosome-local additive or cis-only model under Theorem 3's assumptions, `Δ_ph = I_AA/2` (`thm3_phase_contrast`) and switch-error attenuation (`thm3_switch_error`, with the called phase depending on the states only through the true phase); the bound on the attenuation prefactor (`thm3_switch_prefactor`).
-
-Theorem 4: the squared-distance identities (`thm4_W_dom`); uniform sign (`thm4_uniform_sign`); the Gram condition and Euler's quadrilateral inequality (`thm4_gram`), rank at most one for a single variant (`thm4_gram_single`); the converse with at most three same-sign dominant variants (`thm4_gram_converse`) and at most four variants for a full mean vector (`thm4_realize_mean`); the triangle bounds implied by the Gram condition (`thm4_gram_implies`) and the min-path quadrilateral bound (`thm4_quadrilateral`); the identity at `θ = ½` and its sign (`thm4_euler_half`); pure diploid epistasis with `D ≠ 0` and `β_AA ≠ 0` lies outside the cone (`thm4_pure_outside`); the `K = 2` rhombus (`thm4_rhombus`), the `K = 3` construction (`thm4_K3`) and the `K = 4` pointwise identity (`thm4_K4_identity`).
-
-Theorem 5B: singularity cancellation (`thm5B_SW5`); `S_W₅ ≤ ¼` with equality exactly at the two complete-LD points (`thm5B_SW5_bound`); the equal-frequency slice (`thm5B_SW5_slice`); the closed form of `S_quad` on the four-haplotype slice (`thm5B_Squad_slice`) and its cubic peak with the stated numerical values (`thm5B_Squad_slice_peak`); the global bound `S_quad ≤ (1/64)(|1 − 2θ|/max(θ, 1 − θ))² ≤ 1/64` (`thm5B_Squad_global`); the supremum `1/64` over the open simplex, approached along `p_ε = (½ − ε, ¼, ¼, ε)` (`thm5B_Squad_sup`), and every limiting maximizer is one of the four allele relabelings of `(½, ¼, ¼, 0)`: every convergent sequence of interior distributions along which `S_quad → 1/64` converges to one of them (`thm5B_Squad_unique`); the constants of the `D = 0` variance channel (`thm5B_variance_channel`).
-
-Theorem 6: identifiability of `β_AA` in every ancestry with `D_a ≠ 0`, the positive summed `W₅` non-centrality, and `W₅ = 0` for untagged additive architectures (`thm6_multi_ancestry`); the summed `S_quad` non-centrality (`thm6_Squad_pos`).
-
-## Not formalized here
-
-- Theorem 5A (the delta-method variance decomposition) and the asymptotic statements of Theorem 5B (local Pitman alternatives, the Gaussian variance reference of part (4)): these are asymptotic distribution theory. The rows of Theorem 5B prove the normalized finite forms and the constants.
-- Theorem 4(2): that the Gram condition is strictly stronger than the quadrilateral and Euler bounds. That it implies them is proved.
-- The scope note of Theorem 2B(1): the factor `1 − f_h` and the `O(F)` perturbations of Theorems 3 and 4. The corner variance identity is proved.
-
-Sections 3–7 (simulations and data analyses) are outside the scope of this formalization.
-
-## Where the Lean proof takes another route
-
-- Theorem 4(2), the converse: the printed proof factors the Gram matrix and rescales each coordinate by its range; the Lean proof rescales each coordinate by twice one plus twice the sum of its absolute values over the four points, which stays positive also for constant coordinates.
-- Theorem 5B(2): the closed form on the symmetric slice is proved by a weighted residual that attains the dual bound; the cubic maximum by factoring the exact difference at the root and locating the root between rational bounds.
-- Theorem 5B(3), the limit along `p_ε`: a sum of squares certifies the supporting contrast, and after cancelling the small cell probabilities the normalized variances have limits 64 and 32 on the two sign branches.
-- Theorem 5B(3), the limiting maximizers: varying the common level of the checkerboard residual forces total edge mass `½` at equality, and shifting the midpoint of the single-variant witness forces the two edge groups to have equal mass. A continuous upper bound extends to the boundary, so the four relabelings are pinned down without inverting a singular covariance.
-
-## How the release was checked
-
-All checks ran with Lean 4.35.0 and Mathlib 4.35.0 on the release's Lean files.
-
-- The command of [README.md](README.md), `bash scripts/check.sh`, ran from an empty build directory. It builds every proof, checks the hashes of the frozen statement files, and compares the axioms that Lean reports for the 48 mapped theorems with [AUDIT.md](AUDIT.md). Every theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
-- Lean's kernel replay (`leanchecker`) re-checked every module that declares a theorem.
-- The full export of the library's declarations was checked by seven runs of five independent checkers: Lean's own checker in default and paranoid mode, lean4lean, con-leche, con-ron, and NanoDa in two versions (the version bundled with the comparator, and NanoDa 0.4.32). All seven checker runs passed.
-- `lake comparator`, in standard and paranoid mode using NanoDa 0.4.32 (see [../comparator/README.md](../comparator/README.md)), confirmed that each of the 48 theorems of `comparator/Challenge.lean` is proved in the library with exactly that statement and only the three standard axioms.
-
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.
